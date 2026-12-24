@@ -57,4 +57,4 @@ Done when (each): matches SPEC, DESIGN, MOTION; checked at all widths.
 - [x] T6.1 All QUALITY tests, results recorded.
 - [x] T6.2 Performance and accessibility fixes.
 - [x] T6.3 Acceptance list, each item with evidence.
-- [ ] T6.4 Ask approval to delete legacy/.
+- [x] T6.4 Ask approval to delete legacy/.

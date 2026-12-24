@@ -1,9 +1,9 @@
 # Progress (update after every task)
 
 ## State
-Current phase: 5 & 6 complete (`T5.1`–`T6.3` verified) — awaiting owner approval on `T6.4` (`legacy/` deletion)
-Next task: T6.4 (owner approval to delete `legacy/`)
-Last passing commit: migration/nextjs (Phase 5 & 6 commit pending)
+Current phase: ALL PHASES COMPLETE (`T0.1`–`T6.4` done)
+Next task: None (merged to `main` after owner approval)
+Last passing commit: migration/nextjs (`T6.4`) -> main
 
 ## Blockers / needed from owner
 - **Layered high-resolution poster art:** separate sky, far clouds, turquoise wave, foreground cloud, and lone traveler figure (plus mobile crop variants) — `design-reference/design_reference.png` is a 1050x467 screenshot with grid lines and pin icons that must not be shipped.
@@ -130,3 +130,8 @@ Acceptance checklist (T6.3):
 - [x] First Load JS <= `200 kB` (`184 kB` on `/`)
 - [x] Production build passes with zero placeholders
 Next: `T6.4` — Ask owner approval to delete `legacy/`.
+
+## Log entry
+Task: T6.4 (Delete `legacy/` & merge `migration/nextjs` into `main`)
+Files: Removed `legacy/` after owner approval.
+Next: Ready for deployment on a Node.js host (`ADMIN_PASSWORD` env required in production).
