@@ -135,3 +135,10 @@ Next: `T6.4` — Ask owner approval to delete `legacy/`.
 Task: T6.4 (Delete `legacy/` & merge `migration/nextjs` into `main`)
 Files: Removed `legacy/` after owner approval.
 Next: Ready for deployment on a Node.js host (`ADMIN_PASSWORD` env required in production).
+
+## Log entry
+Task: Owner request (outside TODO order): showcase-grade animation and transitions.
+Files: `app/styles/motion.css`, `components/motion/{IntroCurtain,MistCanvas,CountUp,TypeBand,SignatureSequence,EliteEffects}.tsx`, updated `PageTransition`, `ScrollReveal`, `SplitTextReveal`, `HomeInteractiveSections.tsx`, `app/layout.tsx`. No new dependencies.
+Commands: `npm run typecheck`, `lint`, `build` passed; `/` First Load JS 187 kB (budget 200 kB).
+Verified (headless Chromium): 1280×800, 390×844 and reduced motion: no horizontal overflow, no hidden headings or reveal items, no console errors; leaderboard navigation and Back.
+Not verified: Firefox/Safari, real touch devices, frame rate and Lighthouse, keyboard pass of the horizontal guest rail.

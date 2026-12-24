@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { ensureGsapRegistered, gsap, MOTION_TOKENS, SplitText, useGSAP } from "@/lib/gsap";
 
 interface SplitTextRevealProps {
-  text: string;
+  text?: string;
+  children?: ReactNode;
   as?: "h1" | "h2" | "h3" | "p" | "span";
   className?: string;
   variant?: "lines" | "words" | "chars";
@@ -19,6 +20,7 @@ interface SplitTextRevealProps {
  */
 export function SplitTextReveal({
   text,
+  children,
   as: Tag = "h2",
   className,
   variant = "words",
@@ -88,7 +90,7 @@ export function SplitTextReveal({
       className={className}
       aria-label={text}
     >
-      {text}
+      {children ?? text}
     </Tag>
   );
 }

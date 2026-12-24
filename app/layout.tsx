@@ -3,7 +3,9 @@ import { Archivo, Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google"
 import { SITE } from "@/content/site";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { EliteEffects } from "@/components/motion/EliteEffects";
 import "./globals.css";
+import "@/app/styles/motion.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -71,6 +73,7 @@ export default function RootLayout({
         </a>
         <SmoothScrollProvider>
           <PageTransition>{children}</PageTransition>
+          <EliteEffects />
         </SmoothScrollProvider>
       </body>
     </html>
