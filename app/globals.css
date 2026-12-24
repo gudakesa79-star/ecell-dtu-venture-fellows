@@ -1,10 +1,59 @@
 @import "tailwindcss";
 
+/* =========================================================
+   E-SUMMIT '27: Official Poster Design Tokens (DESIGN.md)
+   Luminous bright world: Cloud · Pale Ice · Turquoise ·
+   Warm Champagne · Amber CTA · Summit Blue · Deep Navy
+   ========================================================= */
 :root {
+  /* Poster colour tokens */
+  --cloud: #f4f1ea;
+  --pale-ice: #d5e6e7;
+  --icy: #91c6d2;
+  --atmosphere: #568a9a;
+  --storm: #294a5b;
+  --navy: #152b3b;
+  --black: #080a0d;
+  --champagne: #d8c18e;
+  --amber: #e8a72c;
+  --summit: #1551a0;
+
+  /* Semantic tokens */
+  --bg: var(--cloud);
+  --bg-alt: var(--pale-ice);
+  --surface: #fbf9f4;
+  --surface-2: #edf2f2;
+  --border: rgba(41, 74, 91, 0.16);
+  --border-strong: rgba(41, 74, 91, 0.3);
+
+  --text: var(--black);
+  --text-muted: var(--storm);
+  --text-subtle: #456574;
+
+  /* Typography */
+  --font-poster: var(--font-archivo), "Space Grotesk", system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-serif: var(--font-cormorant-garamond), Georgia, serif;
+
+  /* Radius & spacing (4px base) */
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-soft: 0 10px 30px rgba(21, 43, 59, 0.08);
+  --shadow-md: 0 18px 46px rgba(21, 43, 59, 0.12);
+  --shadow-lg: 0 28px 70px rgba(21, 43, 59, 0.18);
+
+  /* Motion tokens (MOTION.md) */
+  --dur-hover: 180ms;
+  --dur-reveal: 500ms;
+  --dur-hero: 900ms;
+  --dur-page: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .skip-link {
@@ -12,14 +61,30 @@
   top: -100px;
   left: 16px;
   z-index: 999;
-  background: #f4bd43;
-  color: #071426;
+  background: var(--amber);
+  color: var(--black);
   font-weight: 700;
-  padding: 10px 16px;
-  border-radius: 999px;
-  transition: top 0.15s ease;
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  transition: top var(--dur-hover) ease;
 }
 
 .skip-link:focus {
   top: 16px;
+}
+
+/* Focus-visible consistency */
+:focus-visible {
+  outline: 2px solid var(--summit);
+  outline-offset: 2px;
+}
+
+/* Subtle painterly grain texture for bright surfaces */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }

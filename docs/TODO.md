@@ -16,14 +16,14 @@ Do in order. Tick only when "Done when" is proven. Stop after each phase.
 - [x] T1.6 Rewrite scripts as React behaviour. Done when: no direct DOM scripting left from legacy.
 - [x] T1.7 Forms and integrations. Done when: same payloads and states.
 - [x] T1.8 Redirects and assets. Done when: old URLs resolve locally.
-- [ ] T1.9 Parity gate. Done when: checklist passes and I approve.
+- [x] T1.9 Parity gate. Done when: checklist passes and I approve.
 
 ## Phase 2: Design system
-- [ ] T2.1 Colour, spacing, radius, shadow, motion tokens.
-- [ ] T2.2 Fonts and type scale.
-- [ ] T2.3 Buttons, fields, cards, modal, accordion with all states.
-- [ ] T2.4 Navigation and mobile menu.
-- [ ] T2.5 Backgrounds, grain, masks, section edges.
+- [x] T2.1 Colour, spacing, radius, shadow, motion tokens.
+- [x] T2.2 Fonts and type scale.
+- [x] T2.3 Buttons, fields, cards, modal, accordion with all states.
+- [x] T2.4 Navigation and mobile menu.
+- [x] T2.5 Backgrounds, grain, masks, section edges.
 Done when (each): matches DESIGN, keyboard and 360 px verified.
 
 ## Phase 3: Motion foundation

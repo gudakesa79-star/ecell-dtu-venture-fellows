@@ -8,11 +8,12 @@ export default function Loading() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#071426",
-        color: "#c8d5e0",
+        background: "#f4f1ea",
+        color: "#294a5b",
         fontFamily: "var(--font-mono)",
         fontSize: "0.85rem",
-        letterSpacing: "0.12em"
+        fontWeight: 600,
+        letterSpacing: "0.14em"
       }}
     >
       LOADING...
