@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal | E-Cell DTU Venture Fellows</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/assets/ecell-logo-dark.png" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-screen" hidden>
+    <div class="login-card">
+      <img src="/assets/ecell-logo-white.png" alt="E-Cell DTU" class="login-logo" />
+      <span class="mono-tag">CORE TEAM PORTAL</span>
+      <h1>Venture Fellows Admin</h1>
+      <p class="muted">Review applicants on the 100-pt rubric, issue <code>EVF-XXXX</code> codes, and manage verified points with anti-fraud caps.</p>
+      <form id="loginForm">
+        <label for="adminPassword">Admin Password</label>
+        <input id="adminPassword" type="password" placeholder="Enter admin password" required autocomplete="current-password" />
+        <div id="loginError" class="error-msg" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In →</button>
+      </form>
+      <p class="login-hint">Local dev default: <code>ecelldtu2026</code> (override with <code>ADMIN_PASSWORD</code> env var).</p>
+      <a href="/" class="back-link">← Back to public landing page</a>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <a href="/" class="brand-link">
+            <img src="/assets/ecell-logo-white.png" alt="E-Cell DTU" class="nav-logo" />
+          </a>
+          <span class="divider"></span>
+          <span class="mono-tag">ADMIN CONSOLE</span>
+        </div>
+        <nav class="topbar-links">
+          <a href="/">Landing Page</a>
+          <a href="/leaderboard" target="_blank" rel="noopener">Leaderboard ↗</a>
+          <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs -->
+      <section class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card">
+          <span class="kpi-label">Applications</span>
+          <strong class="kpi-val" id="kpiApps">0</strong>
+          <span class="kpi-sub" id="kpiAppsSub">0 awaiting review</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Fellows</span>
+          <strong class="kpi-val text-lime" id="kpiFellows">0</strong>
+          <span class="kpi-sub" id="kpiSeatsSub">of 250 cohort seats</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Verified Points Issued</span>
+          <strong class="kpi-val text-lavender" id="kpiPoints">0</strong>
+          <span class="kpi-sub">Anti-fraud caps enforced</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">New MoU Inquiries</span>
+          <strong class="kpi-val" id="kpiMous">0</strong>
+          <span class="kpi-sub">Institutional partnerships</span>
+        </div>
+      </section>
+
+      <!-- Tabs + CSV Exports -->
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="applications" role="tab">Applicants</button>
+          <button class="tab" data-tab="fellows" role="tab">Fellows &amp; Points</button>
+          <button class="tab" data-tab="mou" role="tab">Society MoUs</button>
+          <button class="tab" data-tab="cohort" role="tab">Cohort Mix</button>
+        </div>
+        <div class="export-actions">
+          <a class="btn btn-ghost btn-sm" id="exportCsvBtn" href="/api/admin/export.csv?type=applications">Export CSV ↓</a>
+        </div>
+      </div>
+
+      <!-- Tab: Applicants -->
+      <section class="panel" id="tab-applications">
+        <div class="filter-bar">
+          <input type="search" id="appSearch" placeholder="Search name, college, email, ref ID..." />
+          <select id="appStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="approved">Approved</option>
+            <option value="waitlisted">Waitlisted</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <select id="appTrackFilter">
+            <option value="all">All Tracks</option>
+            <option value="Campus Venture Fellow">Campus Venture Fellow</option>
+            <option value="Regional Cluster Lead">Regional Cluster Lead</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Applicant</th>
+                <th>College &amp; Tier</th>
+                <th>Track</th>
+                <th>Rubric / 100</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="appsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Fellows & Points -->
+      <section class="panel" id="tab-fellows" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Fellow</th>
+                <th>College</th>
+                <th>Verified Points</th>
+                <th>Tier</th>
+                <th>Impact</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fellowsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: MoU Requests -->
+      <section class="panel" id="tab-mou" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Contact</th>
+                <th>Society &amp; College</th>
+                <th>Contact Info</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="mouTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Cohort Mix -->
+      <section class="panel" id="tab-cohort" hidden>
+        <div class="mix-grid">
+          <div class="mix-card">
+            <h3>Active Fellows vs. 40/30/30 Target</h3>
+            <p class="muted">Compare current approved Fellows across college tiers against the blueprint target.</p>
+            <div id="mixBars" class="mix-bars"></div>
+          </div>
+          <div class="mix-card">
+            <h3>Status Pipeline Breakdown</h3>
+            <div id="statusBars" class="mix-bars"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Review / Rubric Scoring Modal -->
+  <div class="modal-backdrop" id="reviewModal" hidden>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close-modal aria-label="Close">✕</button>
+      <span class="mono-tag" id="rvRef">EVF-APP-0000</span>
+      <h2 id="rvName">Applicant</h2>
+      <p class="muted" id="rvMeta"></p>
+
+      <div class="rv-details">
+        <div><strong>Footprint &amp; Clubs</strong><p id="rvFootprint"></p></div>
+        <div><strong>Scenario Q1 (Outreach Plan)</strong><p id="rvS1"></p></div>
+        <div><strong>Scenario Q2 (Campus Startup/Problem)</strong><p id="rvS2"></p></div>
+        <div class="rv-links" id="rvLinks"></div>
+      </div>
+
+      <form id="reviewForm">
+        <input type="hidden" id="rvId" />
+        <h3 class="subhead">100-Point Selection Rubric <span id="rvTotal" class="text-lime">0 / 100</span></h3>
+        <div class="rubric-grid">
+          <label>Campus Network (0–30)<input type="number" id="rvNetwork" min="0" max="30" /></label>
+          <label>Execution Thinking (0–30)<input type="number" id="rvExecution" min="0" max="30" /></label>
+          <label>Communication (0–20)<input type="number" id="rvComm" min="0" max="20" /></label>
+          <label>Hunger &amp; Reliability (0–20)<input type="number" id="rvHunger" min="0" max="20" /></label>
+        </div>
+
+        <div class="form-row">
+          <label>Status
+            <select id="rvStatus">
+              <option value="submitted">Submitted</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="approved">Approved (Issue EVF-XXXX)</option>
+              <option value="waitlisted">Waitlisted</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+          <label>College Tier
+            <select id="rvTier">
+              <option value="A">Tier A — Delhi-NCR Core (40%)</option>
+              <option value="B">Tier B — Pan-India Premier (30%)</option>
+              <option value="C">Tier C — Emerging Campus (30%)</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="checkbox-inline" id="rvOnboardingWrap">
+          <input type="checkbox" id="rvAwardOnboarding" />
+          <span>Also award +100 Onboarding Sprint points when approving</span>
+        </label>
+
+        <label>Reviewer Notes
+          <textarea id="rvNotes" rows="2" placeholder="Internal notes..."></textarea>
+        </label>
+
+        <div id="rvError" class="error-msg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger btn-sm" id="rvDeleteBtn">Delete</button>
+          <button type="submit" class="btn btn-primary">Save Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Award Verified Points Modal -->
+  <div class="modal-backdrop" id="pointsModal" hidden>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close-modal aria-label="Close">✕</button>
+      <span class="mono-tag" id="ptCode">EVF-0000</span>
+      <h2 id="ptName">Award Points</h2>
+      <p class="muted" id="ptSummary"></p>
+
+      <form id="pointsForm">
+        <input type="hidden" id="ptFellowId" />
+        <label>Activity Type (anti-fraud caps enforced server-side)
+          <select id="ptActivity" required></select>
+        </label>
+        <p class="rule-desc" id="ptRuleDesc"></p>
+
+        <div class="form-row">
+          <label>Quantity
+            <input type="number" id="ptQty" min="1" max="50" value="1" required />
+          </label>
+          <label>Month (YYYY-MM)
+            <input type="month" id="ptMonth" required />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Event Tag (used for per-event caps)
+            <input type="text" id="ptTag" placeholder="e.g. blueprints-27" />
+          </label>
+          <label>Proof Note
+            <input type="text" id="ptProof" placeholder="e.g. QR sheet verified, 32 attendees" />
+          </label>
+        </div>
+
+        <div id="ptError" class="error-msg"></div>
+        <div id="ptSuccess" class="success-msg"></div>
+        <div class="modal-actions">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Award Verified Points</button>
+        </div>
+      </form>
+
+      <div class="audit-section">
+        <h3 class="subhead">Verified Points Ledger</h3>
+        <div id="ptAuditList" class="audit-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

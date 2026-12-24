@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Leaderboard &amp; EPL | E-Cell DTU Venture Fellows</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/assets/ecell-logo-dark.png" />
+  <link rel="stylesheet" href="/admin.css" />
+  <style>
+    .hero-mini { padding: 48px 0 24px; text-align: center; }
+    .hero-mini h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.1rem); margin: 10px 0 10px; letter-spacing: -0.03em; }
+    .rank-num { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+    .rank-1 { color: var(--lime); }
+    .rank-2 { color: var(--lavender); }
+    .rank-3 { color: var(--gold); }
+    .switch-wrap { display: flex; justify-content: center; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <a href="/" class="brand-link"><img src="/assets/ecell-logo-white.png" alt="E-Cell DTU" class="nav-logo" /></a>
+        <span class="divider"></span>
+        <span class="mono-tag">LIVE LEADERBOARD</span>
+      </div>
+      <nav class="topbar-links">
+        <a href="/">← Back to Program</a>
+        <a href="/admin">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-mini">
+      <span class="mono-tag">LIVE FROM SQLITE &middot; COHORT 2026&ndash;27</span>
+      <h1>National Fellows &amp; <span class="text-lavender">College EPL</span><span class="text-lime">.</span></h1>
+      <p class="muted">Real-time rankings powered by verified check-ins, submitted decks, scouted startups, and signed MoUs.</p>
+    </section>
+
+    <div class="switch-wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-view="fellows" role="tab">Individual Fellows</button>
+        <button class="tab" data-view="epl" role="tab">College Premier League (EPL)</button>
+      </div>
+    </div>
+
+    <section id="view-fellows" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Fellow</th>
+            <th>College</th>
+            <th>Verified Points</th>
+            <th>Tier</th>
+            <th>Impact</th>
+            <th>Credential</th>
+          </tr>
+        </thead>
+        <tbody id="fellowsBody"></tbody>
+      </table>
+    </section>
+
+    <section id="view-epl" class="table-wrap" hidden>
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>College</th>
+            <th>City</th>
+            <th>Tier</th>
+            <th>Fellows</th>
+            <th>Startups</th>
+            <th>MoUs</th>
+            <th>Total EPL Points</th>
+          </tr>
+        </thead>
+        <tbody id="eplBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const esc = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+        document.getElementById("view-fellows").hidden = t.dataset.view !== "fellows";
+        document.getElementById("view-epl").hidden = t.dataset.view !== "epl";
+      });
+    });
+
+    fetch("/api/leaderboard")
+      .then((r) => r.json())
+      .then(({ fellows, epl }) => {
+        document.getElementById("fellowsBody").innerHTML = fellows.length
+          ? fellows.map((f) => `<tr>
+              <td><span class="rank-num ${f.rank <= 3 ? "rank-" + f.rank : ""}">#${f.rank}</span></td>
+              <td><strong>${esc(f.full_name)}</strong><small><code>${esc(f.code)}</code> · ${esc(f.track)}</small></td>
+              <td>${esc(f.college)}<small>${esc(f.city)}</small></td>
+              <td><strong class="text-lime">${Number(f.total_points).toLocaleString("en-IN")}</strong></td>
+              <td><span class="tier-chip t-${esc(f.tier)}">${esc(f.tier_label)}</span></td>
+              <td><small>${f.attendees_driven} attendees · ${f.startups_scouted} startups · ${f.mous_signed} MoUs</small></td>
+              <td><a class="btn btn-ghost btn-sm" href="/verify/${encodeURIComponent(f.code)}">View Dossier →</a></td>
+            </tr>`).join("")
+          : `<tr><td colspan="7" class="muted" style="text-align:center;padding:28px;">No fellows ranked yet.</td></tr>`;
+
+        document.getElementById("eplBody").innerHTML = epl.length
+          ? epl.map((c) => `<tr>
+              <td><span class="rank-num ${c.rank <= 3 ? "rank-" + c.rank : ""}">#${c.rank}</span></td>
+              <td><strong>${esc(c.college)}</strong></td>
+              <td>${esc(c.city)}</td>
+              <td><span class="tier-chip">Tier ${esc(c.college_tier)}</span></td>
+              <td>${c.fellows}</td>
+              <td>${c.startups_scouted}</td>
+              <td>${c.mous_signed}</td>
+              <td><strong class="text-lavender">${Number(c.total_points).toLocaleString("en-IN")} pts</strong></td>
+            </tr>`).join("")
+          : `<tr><td colspan="8" class="muted" style="text-align:center;padding:28px;">No colleges ranked yet.</td></tr>`;
+      });
+  </script>
+</body>
+</html>
