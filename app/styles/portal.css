@@ -51,8 +51,10 @@
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   height: 42px;
-  line-height: 1.25;
-  padding-right: 36px;
+  min-height: 42px;
+  font-size: 0.83rem;
+  line-height: 1.2;
+  padding: 0 36px 0 11px;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;

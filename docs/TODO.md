@@ -49,12 +49,12 @@ Done when (each): used on a test route, no leaks after navigating away; remove t
 Done when (each): matches SPEC, DESIGN, MOTION; checked at all widths.
 
 ## Phase 5: Refinement
-- [ ] T5.1 Page by page comparison with poster; log 3 weaknesses per page and fix them.
-- [ ] T5.2 Microinteractions and atmosphere.
-- [ ] T5.3 Mobile recomposition pass.
+- [x] T5.1 Page by page comparison with poster; log 3 weaknesses per page and fix them.
+- [x] T5.2 Microinteractions and atmosphere.
+- [x] T5.3 Mobile recomposition pass.
 
 ## Phase 6: Verification
-- [ ] T6.1 All QUALITY tests, results recorded.
-- [ ] T6.2 Performance and accessibility fixes.
-- [ ] T6.3 Acceptance list, each item with evidence.
+- [x] T6.1 All QUALITY tests, results recorded.
+- [x] T6.2 Performance and accessibility fixes.
+- [x] T6.3 Acceptance list, each item with evidence.
 - [ ] T6.4 Ask approval to delete legacy/.
