@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA Portal | E-Cell DTU Venture Fellows</title>
+  <meta name="description" content="Campus Ambassador / Venture Fellow login portal — track your points, tier progress, tasks, and submit proof of work." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/ecell-logo-dark.png" />
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="portal.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-screen" hidden>
+    <div class="login-card">
+      <img src="assets/ecell-logo-white.png" alt="E-Cell DTU" class="login-logo" />
+      <span class="mono-tag">CAMPUS AMBASSADOR PORTAL</span>
+      <h1>Venture Fellow Login</h1>
+      <p class="muted">Sign in with your registered email and unique attribution code (<code>EVF-XXXX</code>) to view tasks, track progress, and submit proof of work.</p>
+
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="loginEmail">Registered Email</label>
+          <input id="loginEmail" type="email" placeholder="aarav.sharma@srcc.du.ac.in" required autocomplete="email" />
+        </div>
+        <div class="login-field">
+          <label for="loginCode">Fellow Code (EVF-XXXX)</label>
+          <input id="loginCode" type="text" placeholder="EVF-2047" required autocomplete="off" />
+        </div>
+        <div id="loginError" class="error-msg" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In to Portal →</button>
+      </form>
+
+      <div class="demo-box">
+        <span>Want to preview the portal?</span>
+        <button type="button" id="fillDemoBtn" class="btn btn-ghost btn-sm">Use Demo Fellow (EVF-2047)</button>
+      </div>
+
+      <p class="login-hint">Not a Fellow yet? <a href="./">Apply in 4 minutes →</a></p>
+      <a href="./" class="back-link">← Back to public landing page</a>
+    </div>
+  </div>
+
+  <!-- Authenticated CA Dashboard -->
+  <div id="portalView" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <a href="./" class="brand-link"><img src="assets/ecell-logo-white.png" alt="E-Cell DTU" class="nav-logo" /></a>
+          <span class="divider"></span>
+          <span class="mono-tag">CA PORTAL</span>
+        </div>
+        <nav class="topbar-links">
+          <a href="./">Home</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="verify.html?code=EVF-2047" id="navDossierLink" target="_blank" rel="noopener">My Dossier ↗</a>
+          <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="mode-banner" id="demoModeBanner" hidden>
+        Demo preview mode active (static hosting). Task submissions are saved locally in this browser — connect <code>node server.js</code> for live Core Team review.
+      </div>
+
+      <!-- Welcome + Referral Strip -->
+      <section class="portal-hero">
+        <div>
+          <span class="mono-tag" id="fTrack">VENTURE FELLOW</span>
+          <h1 id="fName">Welcome back</h1>
+          <p class="muted" id="fMeta">—</p>
+        </div>
+        <div class="ref-card">
+          <div class="ref-row">
+            <div>
+              <span class="kpi-label">YOUR ATTRIBUTION CODE</span>
+              <strong id="fCode" class="ref-code">EVF-0000</strong>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyCodeBtn">Copy Code</button>
+          </div>
+          <div class="ref-row ref-link-row">
+            <span id="fRefLink" class="ref-link-text">ecelldtu.com?ref=EVF-0000</span>
+            <button type="button" class="btn btn-primary btn-sm" id="copyLinkBtn">Copy Link</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress Bar + KPIs -->
+      <section class="progress-card">
+        <div class="prog-top">
+          <div>
+            <span class="tier-chip" id="fTierChip">PROVISIONAL</span>
+            <h2 id="fPointsHeading">0 Verified Points</h2>
+          </div>
+          <span class="prog-next" id="fNextText">—</span>
+        </div>
+        <div class="bar-track prog-track">
+          <div class="bar-fill" id="fProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="prog-milestones">
+          <span>Bronze (100)</span>
+          <span>Silver (300)</span>
+          <span>Gold (550)</span>
+          <span>Elite (900+)</span>
+        </div>
+      </section>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Attendees Driven</span>
+          <strong class="kpi-val" id="kpiAtt">0</strong>
+          <span class="kpi-sub">Verified check-ins &amp; teams</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Startups Scouted</span>
+          <strong class="kpi-val text-lavender" id="kpiStartups">0</strong>
+          <span class="kpi-sub">Accepted Directory entries</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Society MoUs</span>
+          <strong class="kpi-val text-lime" id="kpiMous">0</strong>
+          <span class="kpi-sub">Signed partner MoUs</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pending Submissions</span>
+          <strong class="kpi-val" id="kpiPending">0</strong>
+          <span class="kpi-sub">Awaiting Core verification</span>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="tasks" role="tab">Tasks &amp; Submit</button>
+          <button class="tab" data-tab="submissions" role="tab">My Submissions (<span id="subCount">0</span>)</button>
+          <button class="tab" data-tab="ledger" role="tab">Verified Ledger</button>
+          <button class="tab" data-tab="perks" role="tab">Tier Perks</button>
+        </div>
+        <a class="btn btn-primary btn-sm" id="dossierBtn" href="verify.html?code=EVF-2047" target="_blank" rel="noopener">Open Impact Dossier ↗</a>
+      </div>
+
+      <!-- Tab: Tasks & Submit Proof -->
+      <section class="panel" id="tab-tasks">
+        <div class="portal-tasks-layout">
+          <div class="task-board" id="taskBoard">
+            <!-- Populated dynamically by portal.js -->
+          </div>
+
+          <aside class="submit-card" id="submitCard">
+            <span class="mono-tag">PROOF OF WORK</span>
+            <h3>Submit a Completed Task</h3>
+            <p class="muted">Every submission goes to E-Cell DTU Core for verification. Anti-fraud monthly &amp; tenure caps apply automatically.</p>
+
+            <form id="taskForm">
+              <label>Task / Activity *
+                <select id="tActivity" required></select>
+              </label>
+              <p class="rule-desc" id="tRuleDesc"></p>
+
+              <div class="form-row">
+                <label>Quantity *
+                  <input type="number" id="tQty" min="1" max="50" value="1" required />
+                </label>
+                <label>Month *
+                  <input type="month" id="tMonth" required />
+                </label>
+              </div>
+
+              <label>Proof Link (Post / Drive / Photo / Sheet URL)
+                <input type="url" id="tProofUrl" placeholder="https://linkedin.com/posts/... or Drive link" />
+              </label>
+
+              <label>Event / Campaign Tag (optional)
+                <input type="text" id="tEventTag" placeholder="e.g. esummit-27, blueprints" />
+              </label>
+
+              <label>Short Proof Summary *
+                <textarea id="tProofNote" rows="3" placeholder="Briefly describe what you completed, attendee count, or founder name." required></textarea>
+              </label>
+
+              <div id="tError" class="error-msg" role="alert"></div>
+              <div id="tSuccess" class="success-msg"></div>
+              <button type="submit" class="btn btn-primary btn-block" id="tSubmitBtn">Submit Proof for Review →</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tab: My Submissions -->
+      <section class="panel" id="tab-submissions" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Task</th>
+                <th>Qty / Month</th>
+                <th>Proof</th>
+                <th>Status</th>
+                <th>Feedback / Pts</th>
+              </tr>
+            </thead>
+            <tbody id="subsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Verified Ledger -->
+      <section class="panel" id="tab-ledger" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Verification Note</th>
+                <th>Month</th>
+                <th>Qty</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Tier Perks -->
+      <section class="panel" id="tab-perks" hidden>
+        <div class="perks-grid" id="perksGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+/* CA / Venture Fellow Portal styles — extends admin.css */
+
+.login-field {
+  margin-bottom: 14px;
+}
+
+.demo-box {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(109, 214, 232, 0.08);
+  border: 1px solid rgba(109, 214, 232, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.login-hint a {
+  color: var(--lime);
+  text-decoration: underline;
+}
+
+.mode-banner {
+  background: rgba(244, 189, 67, 0.12);
+  border: 1px solid rgba(244, 189, 67, 0.35);
+  color: var(--lime);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  margin-bottom: 18px;
+}
+.mode-banner[hidden] { display: none; }
+
+/* Hero + Referral Card */
+.portal-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.portal-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  margin: 4px 0 4px;
+  letter-spacing: -0.025em;
+}
+
+.ref-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 16px 18px;
+  min-width: 300px;
+  max-width: 400px;
+  flex: 1;
+}
+
+.ref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ref-code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  color: var(--lime);
+  letter-spacing: 0.04em;
+}
+
+.ref-link-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ref-link-text {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--lavender);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Progress Card */
+.progress-card {
+  background: linear-gradient(135deg, rgba(109, 214, 232, 0.08), var(--surface) 55%, rgba(244, 189, 67, 0.08));
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.prog-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.prog-top h2 {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  margin: 6px 0 0;
+}
+
+.prog-next {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--lime);
+}
+
+.prog-track {
+  height: 12px;
+}
+
+.prog-milestones {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--subtle);
+  margin-top: 8px;
+}
+
+/* Tasks Layout */
+.portal-tasks-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.task-board {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.task-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.task-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.task-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-pts {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--lime);
+}
+
+.task-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  margin: 2px 0 0;
+}
+
+.task-card p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0;
+  flex: 1;
+}
+
+.task-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+.task-card-foot small {
+  font-size: 0.73rem;
+  color: var(--subtle);
+}
+
+/* Submit Proof Card */
+.submit-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 22px;
+  position: sticky;
+  top: 84px;
+}
+
+.submit-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin: 4px 0 4px;
+}
+
+.submit-card form {
+  margin-top: 14px;
+}
+
+.submit-card label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #dce2ee;
+  margin-bottom: 10px;
+}
+
+.submit-card input,
+.submit-card select,
+.submit-card textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 11px;
+  background: #0a1b30;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.submit-card input:focus,
+.submit-card select:focus,
+.submit-card textarea:focus {
+  outline: none;
+  border-color: var(--lavender);
+}
+
+.submit-card select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236dd6e8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* Perks Grid */
+.perks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.perk-tier-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.perk-tier-card.unlocked {
+  border-color: rgba(244, 189, 67, 0.55);
+  background: linear-gradient(160deg, rgba(244, 189, 67, 0.08), var(--surface) 60%);
+}
+
+.perk-tier-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.perk-tier-head h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.perk-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.perk-tier-card.unlocked .perk-list {
+  color: #e6eef5;
+}
+
+.perk-list li::before {
+  content: "✓ ";
+  color: var(--lime);
+  font-weight: 700;
+}
+
+.proof-link {
+  color: var(--lavender);
+  text-decoration: underline;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1024px) {
+  .portal-tasks-layout {
+    grid-template-columns: 1fr;
+  }
+  .submit-card {
+    position: static;
+  }
+  .perks-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .task-board,
+  .perks-grid {
+    grid-template-columns: 1fr;
+  }
+  .ref-card {
+    min-width: 100%;
+  }
+}

@@ -3041,6 +3041,11 @@ select {
 }
 
 @media (max-width: 600px) {
+  .nav-actions .btn-sm {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+  }
+
   .hero {
     padding: 112px 0 60px;
   }

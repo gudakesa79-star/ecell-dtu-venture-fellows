@@ -77,6 +77,7 @@ async function loadAll() {
     api("/api/admin/points-rules"),
     loadOverview(),
     loadApplications(),
+    loadTasks(),
     loadFellows(),
     loadMou()
   ]);
@@ -92,6 +93,8 @@ async function loadOverview() {
   document.getElementById("kpiSeatsSub").textContent = `of ${d.totalSeats} cohort seats`;
   document.getElementById("kpiPoints").textContent = Number(d.totalPointsIssued).toLocaleString("en-IN");
   document.getElementById("kpiMous").textContent = d.newMouInquiries;
+  const badge = document.getElementById("pendingTasksBadge");
+  if (badge) badge.textContent = d.pendingTasks || 0;
 
   const totalFellows = Math.max(1, d.activeFellows);
   const tiers = [
@@ -151,6 +154,43 @@ async function loadApplications() {
     .join("");
 }
 
+async function loadTasks() {
+  const d = await api("/api/admin/tasks");
+  const rows = d.tasks || [];
+  const body = document.getElementById("tasksTableBody");
+  if (!body) return;
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:28px;">No CA task submissions yet.</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows
+    .map((t) => {
+      const ruleLabel = (pointRules[t.activity_type] && pointRules[t.activity_type].label) || t.activity_type;
+      const proofHtml = t.proof_url
+        ? `<a href="${esc(t.proof_url)}" target="_blank" rel="noopener" style="color:var(--lavender);text-decoration:underline;font-size:0.8rem;">Open Proof ↗</a><small>${esc(t.proof_note)}</small>`
+        : `<small>${esc(t.proof_note)}</small>`;
+      const statusCls = t.status === "approved" ? "b-approved" : t.status === "rejected" ? "b-rejected" : "b-contacted";
+      const actions =
+        t.status === "pending"
+          ? `<div class="action-group">
+               <button class="btn btn-primary btn-sm" data-task-approve="${t.id}">Approve</button>
+               <button class="btn btn-danger btn-sm" data-task-reject="${t.id}">Reject</button>
+             </div>`
+          : t.status === "approved"
+          ? `<strong class="text-lime">+${t.points_awarded} pts</strong>`
+          : `<small>${esc(t.reviewer_note || "Rejected")}</small>`;
+      return `<tr>
+        <td><code>${esc(t.ref_id)}</code></td>
+        <td><strong>${esc(t.fellow_name)}</strong><small><code>${esc(t.fellow_code)}</code> · ${esc(t.fellow_college)}</small></td>
+        <td><strong>${esc(ruleLabel)}</strong><small>${t.quantity}x · ${esc(t.awarded_month)}${t.event_tag ? " · #" + esc(t.event_tag) : ""}</small></td>
+        <td>${proofHtml}</td>
+        <td><span class="badge ${statusCls}">${esc(t.status)}</span></td>
+        <td>${actions}</td>
+      </tr>`;
+    })
+    .join("");
+}
+
 async function loadFellows() {
   const d = await api("/api/admin/fellows");
   fellowsCache = d.fellows || [];
@@ -171,7 +211,7 @@ async function loadFellows() {
         <td>
           <div class="action-group">
             <button class="btn btn-primary btn-sm" data-points-id="${f.id}">+ Points</button>
-            <a class="btn btn-ghost btn-sm" href="/verify/${encodeURIComponent(f.code)}" target="_blank" rel="noopener">Dossier ↗</a>
+            <a class="btn btn-ghost btn-sm" href="verify.html?code=${encodeURIComponent(f.code)}" target="_blank" rel="noopener">Dossier ↗</a>
           </div>
         </td>
       </tr>`
@@ -218,7 +258,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
     currentTab = tab.dataset.tab;
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
     document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== `tab-${currentTab}`));
-    const exportType = currentTab === "cohort" ? "fellows" : currentTab;
+    const exportType = currentTab === "cohort" ? "fellows" : currentTab === "tasks" ? "points" : currentTab;
     document.getElementById("exportCsvBtn").href = `/api/admin/export.csv?type=${exportType}`;
   });
 });
@@ -417,6 +457,29 @@ document.getElementById("ptAuditList").addEventListener("click", async (e) => {
   if (updated) {
     document.getElementById("ptSummary").textContent = `${updated.college} · ${updated.total_points} pts · ${updated.tier_label}`;
     renderAuditList(updated);
+  }
+});
+
+/* ---------- Task Proof Approve / Reject ---------- */
+document.getElementById("tasksTableBody")?.addEventListener("click", async (e) => {
+  const errEl = document.getElementById("tasksError");
+  if (errEl) errEl.textContent = "";
+  const approveBtn = e.target.closest("[data-task-approve]");
+  const rejectBtn = e.target.closest("[data-task-reject]");
+  if (!approveBtn && !rejectBtn) return;
+
+  const id = approveBtn ? approveBtn.dataset.taskApprove : rejectBtn.dataset.taskReject;
+  const decision = approveBtn ? "approved" : "rejected";
+  const reviewerNote = decision === "rejected" ? (prompt("Reason for rejection (shown to CA):") || "Please re-submit with clearer proof.") : "Verified by E-Cell DTU Core";
+
+  try {
+    await api(`/api/admin/tasks/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ decision, reviewerNote })
+    });
+    await Promise.all([loadOverview(), loadTasks(), loadFellows()]);
+  } catch (err) {
+    if (errEl) errEl.textContent = err.message;
   }
 });
 

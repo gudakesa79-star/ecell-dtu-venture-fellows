@@ -42,6 +42,7 @@
         </div>
         <nav class="topbar-links">
           <a href="./">Landing Page</a>
+          <a href="portal.html" target="_blank" rel="noopener">CA Portal ↗</a>
           <a href="leaderboard.html" target="_blank" rel="noopener">Leaderboard ↗</a>
           <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
         </nav>
@@ -77,6 +78,7 @@
       <div class="toolbar">
         <div class="tabs" role="tablist">
           <button class="tab active" data-tab="applications" role="tab">Applicants</button>
+          <button class="tab" data-tab="tasks" role="tab">Task Proofs (<span id="pendingTasksBadge">0</span>)</button>
           <button class="tab" data-tab="fellows" role="tab">Fellows &amp; Points</button>
           <button class="tab" data-tab="mou" role="tab">Society MoUs</button>
           <button class="tab" data-tab="cohort" role="tab">Cohort Mix</button>
@@ -121,6 +123,26 @@
             <tbody id="appsTableBody"></tbody>
           </table>
         </div>
+      </section>
+
+      <!-- Tab: Task Proofs Review Queue -->
+      <section class="panel" id="tab-tasks" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Fellow</th>
+                <th>Task &amp; Qty</th>
+                <th>Proof</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tasksTableBody"></tbody>
+          </table>
+        </div>
+        <div id="tasksError" class="error-msg" style="margin-top:10px;"></div>
       </section>
 
       <!-- Tab: Fellows & Points -->

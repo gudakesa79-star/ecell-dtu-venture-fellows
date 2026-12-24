@@ -176,6 +176,30 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     expires_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS fellow_sessions (
+    token TEXT PRIMARY KEY,
+    fellow_id INTEGER NOT NULL REFERENCES fellows(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    expires_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS task_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ref_id TEXT UNIQUE NOT NULL,
+    fellow_id INTEGER NOT NULL REFERENCES fellows(id) ON DELETE CASCADE,
+    activity_type TEXT NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 1,
+    event_tag TEXT DEFAULT '',
+    proof_url TEXT DEFAULT '',
+    proof_note TEXT NOT NULL DEFAULT '',
+    awarded_month TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    points_awarded INTEGER DEFAULT 0,
+    reviewer_note TEXT DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    reviewed_at TEXT
+  );
 `);
 
 function generateUniqueFellowCode() {
@@ -506,6 +530,25 @@ function seedIfEmpty() {
 }
 
 seedIfEmpty();
+
+function seedTasksIfEmpty() {
+  const count = db.prepare("SELECT COUNT(*) AS c FROM task_submissions").get().c;
+  if (count > 0) return;
+  const aarav = db.prepare("SELECT id FROM fellows WHERE code = 'EVF-2047'").get();
+  const ananya = db.prepare("SELECT id FROM fellows WHERE code = 'EVF-3182'").get();
+  const ins = db.prepare(
+    `INSERT INTO task_submissions (ref_id, fellow_id, activity_type, quantity, event_tag, proof_url, proof_note, awarded_month, status, points_awarded, reviewer_note)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  if (aarav) {
+    ins.run("TSK-4210", aarav.id, "original_post", 1, "esummit-27", "https://www.linkedin.com/company/ecelldtu/", "Original LinkedIn breakdown of E-Summit '27 Renaissance theme + fellow tag.", "2026-12", "pending", 0, "");
+    ins.run("TSK-3890", aarav.id, "startup_scouted", 1, "directory", "https://ecelldtu.com/", "Scouted NoteLoop — peer study-notes exchange built by 2 SRCC sophomores.", "2026-12", "approved", 50, "Verified by directory team.");
+  }
+  if (ananya) {
+    ins.run("TSK-4315", ananya.id, "peer_collab", 1, "collab-ncr", "https://www.instagram.com/ecelldtu/", "Co-hosted cross-college E-Summit AMA teaser with SRCC fellow.", "2026-12", "pending", 0, "");
+  }
+}
+seedTasksIfEmpty();
 
 module.exports = {
   db,

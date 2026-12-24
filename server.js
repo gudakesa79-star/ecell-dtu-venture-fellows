@@ -20,6 +20,7 @@ const HOST = process.env.HOST || "127.0.0.1";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ecelldtu2026";
 const TOTAL_SEATS = 250;
 const COOKIE_NAME = "evf_admin_session";
+const FELLOW_COOKIE_NAME = "evf_fellow_session";
 
 const ROOT = __dirname;
 
@@ -44,6 +45,9 @@ const ALLOWED_PUBLIC_FILES = new Set([
   "admin.html",
   "admin.css",
   "admin.js",
+  "portal.html",
+  "portal.css",
+  "portal.js",
   "leaderboard.html",
   "verify.html"
 ]);
@@ -138,6 +142,37 @@ function requireAdmin(req, res) {
     return null;
   }
   return session;
+}
+
+function requireFellow(req, res) {
+  const token = parseCookies(req)[FELLOW_COOKIE_NAME];
+  if (!token) {
+    sendJson(res, 401, { error: "Please sign in with your email and EVF-XXXX code." });
+    return null;
+  }
+  const session = db
+    .prepare(
+      `SELECT fs.token, fs.fellow_id FROM fellow_sessions fs
+       JOIN fellows f ON f.id = fs.fellow_id
+       WHERE fs.token = ? AND f.active = 1 AND datetime(fs.expires_at) > datetime('now')`
+    )
+    .get(token);
+  if (!session) {
+    sendJson(res, 401, { error: "Session expired. Please sign in again." });
+    return null;
+  }
+  const fellow = db.prepare("SELECT * FROM fellows WHERE id = ?").get(session.fellow_id);
+  return fellow;
+}
+
+function isValidHttpUrl(str) {
+  if (!str) return true;
+  try {
+    const u = new URL(str);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 function csvEscape(value) {
@@ -358,6 +393,94 @@ function handleApi(req, res, url) {
     });
   }
 
+  // ---------- Fellow / CA Auth & Portal ----------
+  if (method === "POST" && pathname === "/api/fellow/login") {
+    return readJsonBody(req)
+      .then((b) => {
+        const email = String(b.email || "").trim().toLowerCase();
+        const code = String(b.code || "").trim().toUpperCase();
+        if (!email || !code) {
+          return sendJson(res, 400, { error: "Enter both your registered email and EVF-XXXX code." });
+        }
+        const fellow = db
+          .prepare("SELECT * FROM fellows WHERE LOWER(email) = ? AND UPPER(code) = ? AND active = 1")
+          .get(email, code);
+        if (!fellow) {
+          return sendJson(res, 401, { error: "No active Venture Fellow matches that email and code." });
+        }
+        const token = crypto.randomBytes(24).toString("hex");
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().replace("T", " ").slice(0, 19);
+        db.prepare("INSERT INTO fellow_sessions (token, fellow_id, expires_at) VALUES (?, ?, ?)").run(token, fellow.id, expiresAt);
+        return sendJson(
+          res,
+          200,
+          { ok: true, code: fellow.code, fullName: fellow.full_name },
+          {
+            "Set-Cookie": `${FELLOW_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`
+          }
+        );
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+  }
+
+  if (method === "POST" && pathname === "/api/fellow/logout") {
+    const token = parseCookies(req)[FELLOW_COOKIE_NAME];
+    if (token) db.prepare("DELETE FROM fellow_sessions WHERE token = ?").run(token);
+    return sendJson(
+      res,
+      200,
+      { ok: true },
+      { "Set-Cookie": `${FELLOW_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0` }
+    );
+  }
+
+  if (method === "GET" && pathname === "/api/fellow/me") {
+    const fellowRow = requireFellow(req, res);
+    if (!fellowRow) return;
+    const fellow = getFellowWithMetrics(fellowRow);
+    const submissions = db
+      .prepare("SELECT * FROM task_submissions WHERE fellow_id = ? ORDER BY id DESC")
+      .all(fellowRow.id);
+    return sendJson(res, 200, { fellow, rules: POINT_RULES, submissions });
+  }
+
+  if (method === "POST" && pathname === "/api/fellow/tasks") {
+    const fellowRow = requireFellow(req, res);
+    if (!fellowRow) return;
+    return readJsonBody(req)
+      .then((b) => {
+        const activityType = String(b.activityType || "").trim();
+        const rule = POINT_RULES[activityType];
+        if (!rule) return sendJson(res, 400, { error: "Please select a valid task / activity." });
+
+        const qty = Math.min(50, Math.max(1, Math.floor(Number(b.quantity) || 1)));
+        const proofUrl = String(b.proofUrl || "").trim();
+        if (!isValidHttpUrl(proofUrl)) {
+          return sendJson(res, 400, { error: "Proof link must start with https:// or http://." });
+        }
+        const proofNote = String(b.proofNote || "").trim();
+        if (!proofNote) {
+          return sendJson(res, 400, { error: "Please add a short proof description." });
+        }
+        const eventTag = String(b.eventTag || "").trim().slice(0, 60);
+        const month = /^\d{4}-\d{2}$/.test(String(b.awardedMonth || ""))
+          ? String(b.awardedMonth)
+          : new Date().toISOString().slice(0, 7);
+        const refId = generateRefId("TSK");
+
+        const info = db
+          .prepare(
+            `INSERT INTO task_submissions (ref_id, fellow_id, activity_type, quantity, event_tag, proof_url, proof_note, awarded_month, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
+          )
+          .run(refId, fellowRow.id, activityType, qty, eventTag, proofUrl, proofNote.slice(0, 500), month);
+
+        const created = db.prepare("SELECT * FROM task_submissions WHERE id = ?").get(Number(info.lastInsertRowid));
+        return sendJson(res, 201, { ok: true, submission: created });
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+  }
+
   // ---------- Admin Auth ----------
   if (method === "POST" && pathname === "/api/admin/login") {
     return readJsonBody(req)
@@ -413,6 +536,7 @@ function handleApi(req, res, url) {
     const activeFellows = db.prepare("SELECT COUNT(*) AS c FROM fellows WHERE active = 1").get().c;
     const totalPoints = db.prepare("SELECT COALESCE(SUM(points), 0) AS c FROM point_events").get().c;
     const mouNew = db.prepare("SELECT COUNT(*) AS c FROM mou_requests WHERE status = 'new'").get().c;
+    const pendingTasks = db.prepare("SELECT COUNT(*) AS c FROM task_submissions WHERE status = 'pending'").get().c;
 
     return sendJson(res, 200, {
       totalSeats: TOTAL_SEATS,
@@ -420,6 +544,7 @@ function handleApi(req, res, url) {
       activeFellows,
       totalPointsIssued: totalPoints,
       newMouInquiries: mouNew,
+      pendingTasks,
       byStatus,
       byCollegeTier: byTier
     });
@@ -574,6 +699,63 @@ function handleApi(req, res, url) {
     return sendJson(res, 200, { ok: true });
   }
 
+  // ---------- Admin Task Proof Review Queue ----------
+  if (method === "GET" && pathname === "/api/admin/tasks") {
+    if (!requireAdmin(req, res)) return;
+    const status = searchParams.get("status") || "all";
+    const where = status && status !== "all" ? "WHERE t.status = ?" : "";
+    const params = status && status !== "all" ? [status] : [];
+    const rows = db
+      .prepare(
+        `SELECT t.*, f.code AS fellow_code, f.full_name AS fellow_name, f.college AS fellow_college
+         FROM task_submissions t
+         JOIN fellows f ON f.id = t.fellow_id
+         ${where}
+         ORDER BY CASE t.status WHEN 'pending' THEN 0 ELSE 1 END, t.id DESC`
+      )
+      .all(...params);
+    return sendJson(res, 200, { tasks: rows });
+  }
+
+  if (method === "PATCH" && /^\/api\/admin\/tasks\/\d+$/.test(pathname)) {
+    if (!requireAdmin(req, res)) return;
+    const id = Number(pathname.split("/").pop());
+    const task = db.prepare("SELECT * FROM task_submissions WHERE id = ?").get(id);
+    if (!task) return sendJson(res, 404, { error: "Task submission not found." });
+    if (task.status !== "pending") {
+      return sendJson(res, 409, { error: `This task has already been ${task.status}.` });
+    }
+    return readJsonBody(req)
+      .then((b) => {
+        const decision = b.decision === "approved" ? "approved" : b.decision === "rejected" ? "rejected" : null;
+        if (!decision) return sendJson(res, 400, { error: "Decision must be 'approved' or 'rejected'." });
+        const reviewerNote = String(b.reviewerNote || "").trim().slice(0, 300);
+
+        let pointsAwarded = 0;
+        if (decision === "approved") {
+          const result = awardPoints(task.fellow_id, {
+            activityType: task.activity_type,
+            quantity: task.quantity,
+            eventTag: task.event_tag,
+            proofNote: task.proof_note || `Task ${task.ref_id}`,
+            awardedMonth: task.awarded_month
+          });
+          if (!result.ok) return sendJson(res, result.status, { error: result.error });
+          pointsAwarded = result.pointsAwarded;
+        }
+
+        db.prepare(
+          `UPDATE task_submissions
+           SET status = ?, points_awarded = ?, reviewer_note = ?, reviewed_at = datetime('now')
+           WHERE id = ?`
+        ).run(decision, pointsAwarded, reviewerNote, id);
+
+        const updated = db.prepare("SELECT * FROM task_submissions WHERE id = ?").get(id);
+        return sendJson(res, 200, { ok: true, task: updated, pointsAwarded });
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+  }
+
   // ---------- Admin MoU Inquiries ----------
   if (method === "GET" && pathname === "/api/admin/mou") {
     if (!requireAdmin(req, res)) return;
@@ -659,6 +841,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === "/admin" || pathname === "/admin/") {
     return sendFile(res, path.join(ROOT, "admin.html"));
+  }
+  if (pathname === "/portal" || pathname === "/portal/" || pathname === "/ca") {
+    return sendFile(res, path.join(ROOT, "portal.html"));
   }
   if (pathname === "/leaderboard" || pathname === "/leaderboard/") {
     return sendFile(res, path.join(ROOT, "leaderboard.html"));
