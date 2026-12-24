@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 export default function NotFound() {
   return (
@@ -15,16 +16,17 @@ export default function NotFound() {
         textAlign: "center"
       }}
     >
-      <div
-        style={{
-          maxWidth: 480,
-          background: "#fbf9f4",
-          border: "1px solid rgba(41, 74, 91, 0.2)",
-          borderRadius: 24,
-          padding: "2.5rem",
-          boxShadow: "0 18px 46px rgba(21, 43, 59, 0.12)"
-        }}
-      >
+      <ScrollReveal immediate distance={24}>
+        <div
+          style={{
+            maxWidth: 480,
+            background: "#fbf9f4",
+            border: "1px solid rgba(41, 74, 91, 0.2)",
+            borderRadius: 24,
+            padding: "2.5rem",
+            boxShadow: "0 18px 46px rgba(21, 43, 59, 0.12)"
+          }}
+        >
         <p style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", letterSpacing: "0.14em", color: "#1551a0", fontWeight: 700 }}>
           404 &middot; BEYOND THE HORIZON
         </p>
@@ -51,7 +53,8 @@ export default function NotFound() {
         >
           Back to Home →
         </Link>
-      </div>
+        </div>
+      </ScrollReveal>
     </main>
   );
 }

@@ -35,9 +35,17 @@ Done when (each): matches DESIGN, keyboard and 360 px verified.
 Done when (each): used on a test route, no leaks after navigating away; remove the test route at phase end.
 
 ## Phase 4: Pages (static composition first, then motion)
-- [ ] T4.1 Home, static. [ ] T4.2 Hero sequence. [ ] T4.3 Home scroll story.
-- [ ] T4.4 Each secondary page (add one task per page: static, motion, mobile).
-- [ ] T4.5 Registration and forms. [ ] T4.6 404, loading, error, empty states. [ ] T4.7 Footer scene.
+- [x] T4.1 Home, static.
+- [x] T4.2 Hero sequence.
+- [x] T4.3 Home scroll story.
+- [x] T4.4 Secondary pages (static, motion, mobile):
+  - [x] T4.4a `/leaderboard`
+  - [x] T4.4b `/portal`
+  - [x] T4.4c `/verify` & `/verify/[code]`
+  - [x] T4.4d `/admin`
+- [x] T4.5 Registration and forms.
+- [x] T4.6 404, loading, error, empty states.
+- [x] T4.7 Footer scene.
 Done when (each): matches SPEC, DESIGN, MOTION; checked at all widths.
 
 ## Phase 5: Refinement

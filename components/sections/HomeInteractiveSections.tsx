@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ensureGsapRegistered, gsap, MOTION_TOKENS, useGSAP } from "@/lib/gsap";
+import { AmbientBackground } from "@/components/motion/AmbientBackground";
+import { ImageMaskReveal } from "@/components/motion/ImageMaskReveal";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { SplitTextReveal } from "@/components/motion/SplitTextReveal";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ContactSidebar } from "@/components/layout/ContactSidebar";
@@ -46,7 +53,66 @@ const SPONSOR_FILTERS: { key: "all" | SponsorCategory; label: string }[] = [
 ];
 
 export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
+  const heroRef = useRef<HTMLElement>(null);
   const [applyOpen, setApplyOpen] = useState(false);
+
+  useGSAP(
+    () => {
+      ensureGsapRegistered();
+      const heroEl = heroRef.current;
+      if (!heroEl) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const items = heroEl.querySelectorAll<HTMLElement>("[data-hero-stagger]");
+        const bgImg = heroEl.querySelector<HTMLElement>(".hero-bg-img");
+
+        if (bgImg) {
+          gsap.fromTo(
+            bgImg,
+            { scale: 1.05, opacity: 0.04 },
+            { scale: 1, opacity: 0.1, duration: MOTION_TOKENS.duration.hero, ease: MOTION_TOKENS.ease.entrance }
+          );
+        }
+
+        if (items.length > 0) {
+          gsap.from(items, {
+            y: MOTION_TOKENS.distance.sm,
+            opacity: 0,
+            duration: MOTION_TOKENS.duration.reveal,
+            stagger: MOTION_TOKENS.stagger,
+            ease: MOTION_TOKENS.ease.entrance,
+            clearProps: "opacity,transform"
+          });
+        }
+      });
+
+      mm.add(
+        `(min-width: ${MOTION_TOKENS.breakpointMobile + 1}px) and (prefers-reduced-motion: no-preference)`,
+        () => {
+          const bgImg = heroEl.querySelector<HTMLElement>(".hero-bg-img");
+          if (bgImg) {
+            gsap.to(bgImg, {
+              yPercent: 12,
+              ease: MOTION_TOKENS.ease.scrub,
+              scrollTrigger: {
+                trigger: heroEl,
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+              }
+            });
+          }
+        }
+      );
+
+      return () => {
+        mm.revert();
+      };
+    },
+    { scope: heroRef }
+  );
   const [mouOpen, setMouOpen] = useState(false);
   const [respFilter, setRespFilter] = useState<"all" | "mandatory" | "bonus">("all");
   const [selectedTier, setSelectedTier] = useState<Exclude<TierKey, "provisional">>("silver");
@@ -107,7 +173,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
         <div id="top" />
 
         {/* Hero Section */}
-        <section className="hero">
+        <section className="hero" ref={heroRef}>
           <div className="hero-backdrop" aria-hidden="true">
             <Image
               src="/assets/dtu-oat-night.jpg"
@@ -118,19 +184,17 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               className="hero-bg-img"
             />
             <div className="hero-overlay" />
-            <div className="hero-grid-pattern" />
-            <div className="hero-glow hero-glow-lavender" />
-            <div className="hero-glow hero-glow-lime" />
+            <AmbientBackground />
           </div>
 
           <div className="container hero-content">
-            <div className="eyebrow">
+            <div className="eyebrow" data-hero-stagger>
               <span className="pulse-dot" aria-hidden="true" />
               <span>E-SUMMIT &rsquo;27: RENAISSANCE &middot; {SITE.datesLabel}</span>
               <span className="eyebrow-chip">{seatsRemaining} / {totalSeats} OPEN</span>
             </div>
 
-            <h1 className="hero-title">
+            <h1 className="hero-title" data-hero-stagger>
               {SITE.tagline}
               <br />
               <span className="font-renaissance">The Renaissance</span>{" "}
@@ -138,32 +202,36 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <span className="text-gold">.</span>
             </h1>
 
-            <p className="hero-subtitle">
+            <p className="hero-subtitle" data-hero-stagger>
               A rebirth of ideas. A revival of innovation. Stop forwarding posters &mdash; represent{" "}
               <strong>{SITE.brand}&rsquo;s {SITE.programName} Program</strong> across India ahead of{" "}
               <strong>E-Summit &rsquo;27</strong> ({SITE.datesFull}). Strictly{" "}
               <strong>{totalSeats} seats</strong>, zero WhatsApp spam.
             </p>
 
-            <CountdownBar />
+            <div data-hero-stagger>
+              <CountdownBar />
+            </div>
 
-            <div className="hero-ctas">
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => setApplyOpen(true)}>
-                Apply in 4 Minutes <span aria-hidden="true">→</span>
-              </button>
+            <div className="hero-ctas" data-hero-stagger>
+              <MagneticButton>
+                <button type="button" className="btn btn-primary btn-lg" onClick={() => setApplyOpen(true)}>
+                  Apply in 4 Minutes <span aria-hidden="true">→</span>
+                </button>
+              </MagneticButton>
               <a href="#rewards" className="btn btn-ghost btn-lg">
                 Explore Rewards &amp; Dossier
               </a>
             </div>
 
-            <div className="hero-meta-strip">
+            <div className="hero-meta-strip" data-hero-stagger>
               <div className="meta-item"><span className="meta-dot" /><span><strong>{totalSeats}</strong> Seats Strictly Capped</span></div>
               <div className="meta-item"><span className="meta-dot" /><span><strong>150+</strong> Campuses &middot; 18+ States</span></div>
               <div className="meta-item"><span className="meta-dot" /><span><strong>3&ndash;4 hrs/wk</strong> &middot; Exam Pauses Built In</span></div>
               <div className="meta-item"><span className="meta-dot" /><span>Open to <strong>Non-DTU UG &amp; PG</strong></span></div>
             </div>
 
-            <div className="proof-stats" role="region" aria-label="E-Cell DTU Track Record">
+            <div className="proof-stats" role="region" aria-label="E-Cell DTU Track Record" data-hero-stagger>
               {HERO_STATS.map((stat) => (
                 <div key={stat.label} className="stat-card">
                   <div className="stat-value">
@@ -228,8 +296,9 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <p className="section-desc">Most programs treat students like human billboards. We rebuilt the model around merit, proof of work, and real startup-ecosystem access.</p>
             </div>
 
-            <div className="comparison-grid">
-              <article className="compare-card compare-old">
+            <ScrollReveal>
+              <div className="comparison-grid">
+                <article className="compare-card compare-old" data-reveal-item>
                 <div className="compare-badge badge-muted">OLD CAMPUS AMBASSADOR</div>
                 <h3>Forward to 5 groups.<br />Get a forgettable PDF.</h3>
                 <ul className="compare-list">
@@ -239,7 +308,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
                 </ul>
               </article>
 
-              <article className="compare-card compare-new">
+                <article className="compare-card compare-new" data-reveal-item>
                 <div className="compare-badge badge-lime">E-CELL DTU VENTURE FELLOW</div>
                 <h3>Scout builders. Host pitch jams.<br />Fast-track your career<span className="text-lime">.</span></h3>
                 <ul className="compare-list">
@@ -249,6 +318,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
                 </ul>
               </article>
             </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -258,7 +328,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
             <div className="section-header row-header">
               <div>
                 <span className="section-tag">YOUR PLAYBOOK</span>
-                <h2 className="section-title">What you&rsquo;ll actually do.</h2>
+                <SplitTextReveal as="h2" className="section-title" text="What you'll actually do." />
                 <p className="section-desc">Eight focused tracks designed to fit inside <strong>3&ndash;4 hours per week</strong> &mdash; with clear deliverables and zero busywork.</p>
               </div>
               <div className="filter-pills" role="tablist" aria-label="Filter responsibilities">
@@ -268,9 +338,10 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               </div>
             </div>
 
-            <div className="bento-grid">
-              {filteredResps.map((r) => (
-                <article key={r.num} className={`resp-card${r.highlight ? " resp-card-highlight" : ""}`}>
+            <ScrollReveal>
+              <div className="bento-grid">
+                {filteredResps.map((r) => (
+                  <article key={r.num} className={`resp-card${r.highlight ? " resp-card-highlight" : ""}`} data-reveal-item>
                   <div className="resp-top">
                     <span className="resp-num">{r.num}</span>
                     <span className={`status-tag ${r.badgeLabel === "MANDATORY" ? "status-mandatory" : r.badgeLabel === "HIGH BONUS" ? "status-bonus" : "status-elite"}`}>
@@ -286,6 +357,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
                 </article>
               ))}
             </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -294,19 +366,21 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">INCENTIVES &amp; PROOF OF WORK</span>
-              <h2 className="section-title">Rewards that actually move your career.</h2>
+              <SplitTextReveal as="h2" className="section-title" text="Rewards that actually move your career." />
               <p className="section-desc">Everything is merit-verified through your real attribution metrics &mdash; no lotteries, no empty promises.</p>
             </div>
 
-            <div className="rewards-grid">
-              {REWARD_PILLARS.map((p) => (
-                <div key={p.num} className="reward-card">
-                  <div className="reward-icon" aria-hidden="true">{p.num}</div>
-                  <h3>{p.title}</h3>
-                  <p>{p.description}</p>
-                </div>
-              ))}
-            </div>
+            <ScrollReveal>
+              <div className="rewards-grid">
+                {REWARD_PILLARS.map((p) => (
+                  <div key={p.num} className="reward-card" data-reveal-item>
+                    <div className="reward-icon" aria-hidden="true">{p.num}</div>
+                    <h3>{p.title}</h3>
+                    <p>{p.description}</p>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
 
             <div className="dossier-showcase">
               <div className="tier-panel">
@@ -346,7 +420,8 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
                 </div>
               </div>
 
-              <div className="dossier-card-wrap">
+              <ImageMaskReveal shape="curtain-up">
+                <div className="dossier-card-wrap">
                 <div className="dossier-label">LIVE PREVIEW &middot; VERIFIED IMPACT DOSSIER</div>
                 <div className="dossier-card">
                   <div className="dossier-header">
@@ -405,6 +480,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
                   <Link href="/verify/EVF-2047">Open Live Verified Dossier →</Link>
                 </p>
               </div>
+              </ImageMaskReveal>
             </div>
           </div>
         </section>
@@ -414,7 +490,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">GAMIFICATION &amp; ANTI-FRAUD</span>
-              <h2 className="section-title">Points built for real impact.</h2>
+              <SplitTextReveal as="h2" className="section-title" text="Points built for real impact." />
               <p className="section-desc">Raw no-show registrations are capped to block spam. Real attendance, competition submissions, scouted startups, and MoUs drive the leaderboard.</p>
             </div>
 
@@ -519,43 +595,46 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <p className="section-desc">Built to give Fellows published credit, national visibility, and an unforgettable capstone at DTU.</p>
             </div>
 
-            <div className="initiatives-grid">
-              {INITIATIVES.map((item) => (
-                <article
-                  key={item.title}
-                  className={`init-card${item.featured ? " init-featured" : ""}${item.wide ? " init-wide" : ""}`}
-                >
-                  {item.featured && item.image ? (
-                    <>
-                      <Image src={item.image} alt="Delhi Technological University Open Air Theatre" fill sizes="(max-width: 1024px) 100vw, 66vw" className="init-bg-img" />
-                      <div className="init-bg-overlay" />
-                      <div className="init-featured-body">
-                        <span className="init-badge badge-lime">{item.badge}</span>
-                        <h3>{item.title}</h3>
-                        <p>{item.description}</p>
-                      </div>
-                    </>
-                  ) : item.wide ? (
-                    <>
-                      <div>
+            <ScrollReveal>
+              <div className="initiatives-grid">
+                {INITIATIVES.map((item) => (
+                  <article
+                    key={item.title}
+                    data-reveal-item
+                    className={`init-card${item.featured ? " init-featured" : ""}${item.wide ? " init-wide" : ""}`}
+                  >
+                    {item.featured && item.image ? (
+                      <>
+                        <Image src={item.image} alt="Delhi Technological University Open Air Theatre" fill sizes="(max-width: 1024px) 100vw, 66vw" className="init-bg-img" />
+                        <div className="init-bg-overlay" />
+                        <div className="init-featured-body">
+                          <span className="init-badge badge-lime">{item.badge}</span>
+                          <h3>{item.title}</h3>
+                          <p>{item.description}</p>
+                        </div>
+                      </>
+                    ) : item.wide ? (
+                      <>
+                        <div>
+                          <span className="init-num">{item.num}</span>
+                          <h3>{item.title}</h3>
+                          <p>{item.description}</p>
+                        </div>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMouOpen(true)}>
+                          Nominate Your College →
+                        </button>
+                      </>
+                    ) : (
+                      <>
                         <span className="init-num">{item.num}</span>
                         <h3>{item.title}</h3>
                         <p>{item.description}</p>
-                      </div>
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMouOpen(true)}>
-                        Nominate Your College →
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="init-num">{item.num}</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
-                    </>
-                  )}
-                </article>
-              ))}
-            </div>
+                      </>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -585,16 +664,18 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <p className="section-desc">We target 500&ndash;800 high-intent applicants and select strictly <strong>{totalSeats} Fellows</strong> (30&ndash;40% acceptance rate).</p>
             </div>
 
-            <div className="steps-grid">
-              {SELECTION_STEPS.map((st) => (
-                <article key={st.title} className={`step-card${st.highlight ? " step-card-accent" : ""}`}>
-                  <div className={`step-badge${st.highlight ? " badge-lime" : ""}`}>{st.badge}</div>
-                  <h3>{st.title}</h3>
-                  <p>{st.description}</p>
-                  <div className="step-weight">{st.weight}</div>
-                </article>
-              ))}
-            </div>
+            <ScrollReveal>
+              <div className="steps-grid">
+                {SELECTION_STEPS.map((st) => (
+                  <article key={st.title} data-reveal-item className={`step-card${st.highlight ? " step-card-accent" : ""}`}>
+                    <div className={`step-badge${st.highlight ? " badge-lime" : ""}`}>{st.badge}</div>
+                    <h3>{st.title}</h3>
+                    <p>{st.description}</p>
+                    <div className="step-weight">{st.weight}</div>
+                  </article>
+                ))}
+              </div>
+            </ScrollReveal>
 
             <div className="cohort-box">
               <div className="cohort-head">
@@ -655,18 +736,20 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
 
         {/* Final CTA */}
         <section className="cta-banner">
-          <div className="cta-bg" aria-hidden="true">
+          <ParallaxImage className="cta-bg" speed={12}>
             <Image src="/assets/dtu-oat-night.jpg" alt="" fill sizes="100vw" />
             <div className="cta-overlay" />
-          </div>
+          </ParallaxImage>
           <div className="container cta-inner">
             <span className="eyebrow"><span className="pulse-dot" /><span>E-SUMMIT &rsquo;27: RENAISSANCE &middot; {SITE.datesLabel}</span></span>
             <h2>{SITE.tagline}<br /><span className="font-renaissance">Step into the new era.</span></h2>
             <p>{totalSeats} seats. 150+ campuses. Zero flyer spam. Specific campus ideas beat long essays every time &mdash; apply in 4 minutes.</p>
             <div className="hero-ctas center-ctas">
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => setApplyOpen(true)}>
-                Apply for Cohort 2026&ndash;27 →
-              </button>
+              <MagneticButton>
+                <button type="button" className="btn btn-primary btn-lg" onClick={() => setApplyOpen(true)}>
+                  Apply for Cohort 2026&ndash;27 →
+                </button>
+              </MagneticButton>
               <button type="button" className="btn btn-ghost btn-lg" onClick={() => setMouOpen(true)}>
                 Partner Your College Society
               </button>
@@ -683,19 +766,21 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <p className="section-desc">Where human instinct meets ambition &mdash; founders, operators, investors, and changemakers who graced the E-Cell DTU stage.</p>
             </div>
 
-            <div className="guests-grid">
-              {GUESTS.map((g) => (
-                <article key={g.slug} className="guest-card">
-                  <div className="guest-photo-wrap">
-                    <Image src={g.image} alt={g.name} width={300} height={306} style={{ width: "100%", height: "100%" }} />
-                  </div>
-                  <div className="guest-info">
-                    <h3>{g.name}</h3>
-                    <p>{g.role}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <ScrollReveal stagger={0.04}>
+              <div className="guests-grid">
+                {GUESTS.map((g) => (
+                  <article key={g.slug} className="guest-card" data-reveal-item>
+                    <div className="guest-photo-wrap">
+                      <Image src={g.image} alt={g.name} width={300} height={306} style={{ width: "100%", height: "100%" }} />
+                    </div>
+                    <div className="guest-info">
+                      <h3>{g.name}</h3>
+                      <p>{g.role}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </ScrollReveal>
 
             <div className="also-strip">
               <span className="also-label">ALSO FEATURED</span>
@@ -732,18 +817,21 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               </div>
             </div>
 
-            <div className="sponsors-grid">
-              {filteredSponsors.map((s) => (
-                <div
-                  key={s.slug}
-                  className={`sponsor-card${s.tone === "dark" ? " sponsor-dark" : s.tone === "light" ? " sponsor-light" : ""}`}
-                  style={s.tone === "red" ? { background: "#F40009", borderColor: "rgba(255,255,255,0.22)" } : undefined}
-                  title={s.name}
-                >
-                  <Image src={s.image} alt={s.name} width={150} height={64} style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%" }} />
-                </div>
-              ))}
-            </div>
+            <ScrollReveal stagger={0.02}>
+              <div className="sponsors-grid">
+                {filteredSponsors.map((s) => (
+                  <div
+                    key={s.slug}
+                    data-reveal-item
+                    className={`sponsor-card${s.tone === "dark" ? " sponsor-dark" : s.tone === "light" ? " sponsor-light" : ""}`}
+                    style={s.tone === "red" ? { background: "#F40009", borderColor: "rgba(255,255,255,0.22)" } : undefined}
+                    title={s.name}
+                  >
+                    <Image src={s.image} alt={s.name} width={150} height={64} style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%" }} />
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
           </div>
         </section>
       </main>

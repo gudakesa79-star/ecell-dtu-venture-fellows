@@ -1,9 +1,9 @@
 # Progress (update after every task)
 
 ## State
-Current phase: 3 (complete — awaiting owner approval before Phase 4 pages)
-Next task: Owner approval -> T4.1 (Home static composition & hero sequence)
-Last passing commit: migration/nextjs (Phase 3 commit pending)
+Current phase: 4 (complete — awaiting owner approval before Phase 5 refinement)
+Next task: Owner approval -> T5.1 (Poster comparison & refinement)
+Last passing commit: migration/nextjs (Phase 4 commit pending)
 
 ## Blockers / needed from owner
 - **Layered high-resolution poster art:** separate sky, far clouds, turquoise wave, foreground cloud, and lone traveler figure (plus mobile crop variants) — `design-reference/design_reference.png` is a 1050x467 screenshot with grid lines and pin icons that must not be shipped.
@@ -80,3 +80,27 @@ Verified in browser (widths):
 - `/motion-test` at `360px`: `lenis=false | mobile=true | triggers=3`, zero `.pin-spacer` wrappers, zero horizontal overflow.
 NOT verified: `prefers-reduced-motion: reduce` live media emulation (unsupported in browser harness; handled via `gsap.matchMedia()` & CSS media query).
 Next: Stop and await owner approval before starting Phase 4 (`T4.1`–`T4.7`).
+
+## Log entry
+Task: T4.1 – T4.7 (Pages: Hero Sequence, Scroll Storytelling, Secondary Pages, Forms, States, Footer)
+Files:
+- `components/motion/MagneticButton.tsx` (fine-pointer desktop magnetic CTA wrapper, <= 8 px pull)
+- `components/motion/AmbientBackground.tsx` (drifting hero sky/cloud glows & subtle mouse depth; pauses via IntersectionObserver & visibilitychange)
+- `components/motion/ParallaxImage.tsx` (relative full-bleed inner wrapper for `.cta-bg`)
+- `app/styles/landing.css`, `app/styles/console.css` (`.hero-ambient-layer`, `.leaderboard-title`)
+- `components/sections/HomeInteractiveSections.tsx` (Hero stagger + OAT parallax, `SplitTextReveal` headings, `ScrollReveal` grids, `ImageMaskReveal` on Live Impact Dossier, `ParallaxImage` on CTA banner, `MagneticButton` on primary CTAs)
+- `components/layout/SiteFooter.tsx` (`ScrollReveal` staggered footer columns)
+- `app/leaderboard/page.tsx`, `components/sections/LeaderboardClient.tsx`, `app/verify/[code]/page.tsx`, `components/sections/PortalClient.tsx`, `components/sections/AdminClient.tsx`, `app/not-found.tsx`
+Commands and results:
+- `npm.cmd run typecheck` — passed (0 errors)
+- `npm.cmd run lint` — passed (0 errors, 0 warnings)
+- `npm.cmd run build` — passed (0 errors; `/` First Load JS: 184 kB <= 200 kB budget)
+Verified in browser (`http://127.0.0.1:4173`):
+- `/` at `1440px`, `768px`, `360px` — PASS (0 console errors, 0 hydration warnings, 0 failed network requests; all 11 sections reveal cleanly; responsibility filter, Points Simulator, Apply/MoU modals, and sponsor filter verified)
+- `/leaderboard`, `/portal` (signed in as `EVF-2047`), `/verify/EVF-2047`, `/admin`, and `404` (`/nonexistent-route-check`) at `1440px` & `360px` — PASS
+Minor notes logged for Phase 5 refinement (`T5.1`/`T5.3`):
+- At `360px`, footer bottom-right FAB touches trailing `m` of `Built for builders, not spam`
+- At `360px` on `/leaderboard`, pill tab `College Premier League (EPL)` wraps onto 2 lines
+- At `360px` on `/portal`, `My Dossier ↗` topbar link wraps; `<select>` shows native arrow nuance on Windows Chromium
+NOT verified: Authenticated `/admin` dashboard (requires `ADMIN_PASSWORD` env var); `prefers-reduced-motion: reduce` live media emulation.
+Next: Stop and await owner approval before starting Phase 5 (`T5.1`–`T5.3`: Poster comparison, microinteractions, and mobile recomposition).

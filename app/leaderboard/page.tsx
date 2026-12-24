@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import "@/app/styles/console.css";
+import { SplitTextReveal } from "@/components/motion/SplitTextReveal";
 import { getLeaderboardData } from "@/lib/db";
 import { LeaderboardClient } from "@/components/sections/LeaderboardClient";
 
@@ -37,9 +38,12 @@ export default function LeaderboardPage() {
       <main id="main-content" className="container">
         <section style={{ padding: "48px 0 24px", textAlign: "center" }}>
           <span className="mono-tag">LIVE FROM SQLITE &middot; COHORT 2026&ndash;27</span>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 4vw, 3.1rem)", margin: "10px 0", letterSpacing: "-0.03em" }}>
-            National Fellows &amp; <span className="text-lavender">College EPL</span><span className="text-lime">.</span>
-          </h1>
+          <SplitTextReveal
+            as="h1"
+            immediate
+            text="National Fellows & College EPL."
+            className="leaderboard-title"
+          />
           <p className="muted">
             Rankings powered by verified check-ins, submitted decks, scouted startups, and signed MoUs.
           </p>

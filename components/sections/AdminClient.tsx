@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { POINT_RULE_MAP, SITE, type PointActivityRule } from "@/content/site";
 import type {
   ApplicationRecord,
@@ -271,7 +272,8 @@ export function AdminClient() {
   if (!authed) {
     return (
       <main id="main-content" className="login-screen">
-        <div className="login-card">
+        <ScrollReveal immediate distance={24}>
+          <div className="login-card">
           <Image src="/assets/ecell-logo-white.png" alt={SITE.brand} width={68} height={34} className="login-logo" />
           <span className="mono-tag">CORE TEAM PORTAL</span>
           <h1>Venture Fellows Admin</h1>
@@ -285,6 +287,7 @@ export function AdminClient() {
           <p className="login-hint">Configured via <code>ADMIN_PASSWORD</code> environment variable (see <code>.env.example</code>).</p>
           <Link href="/" className="back-link">← Back to public landing page</Link>
         </div>
+        </ScrollReveal>
       </main>
     );
   }

@@ -145,7 +145,7 @@ button, input, textarea, select { font-family: inherit; }
   border-bottom: 1px solid var(--border);
 }
 
-.hero-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-backdrop, .hero-ambient-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .hero-bg-img { object-fit: cover; object-position: center 45%; opacity: 0.1; filter: saturate(0.75) brightness(1.18) contrast(0.92); mix-blend-mode: multiply; }
 .hero-overlay {
   position: absolute; inset: 0;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import "@/app/styles/verify.css";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { POINT_RULE_MAP, SITE } from "@/content/site";
 import { getDb, getFellowWithMetrics } from "@/lib/db";
 import { PrintButton } from "@/components/ui/PrintButton";
@@ -55,7 +56,8 @@ export default async function VerifyDossierPage({
         <PrintButton />
       </div>
 
-      <article className="verify-sheet">
+      <ScrollReveal immediate distance={24}>
+        <article className="verify-sheet">
         <div className="verify-head">
           <div className="verify-brand">
             <Image src="/assets/ecell-logo-dark.png" alt={SITE.brand} width={48} height={48} />
@@ -111,6 +113,7 @@ export default async function VerifyDossierPage({
           <small>VERIFIED ONLINE ✓</small>
         </div>
       </article>
+      </ScrollReveal>
     </main>
   );
 }

@@ -55,7 +55,7 @@ export function ParallaxImage({ children, className, speed = 14 }: ParallaxImage
 
   return (
     <div ref={outerRef} className={className} style={{ overflow: "hidden" }}>
-      <div ref={innerRef} style={{ willChange: "transform" }}>
+      <div ref={innerRef} style={{ position: "relative", width: "100%", height: "100%", willChange: "transform" }}>
         {children}
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import type { EplEntry, LeaderboardEntry } from "@/lib/types";
 
 interface LeaderboardClientProps {
@@ -38,7 +39,8 @@ export function LeaderboardClient({ fellows, epl }: LeaderboardClientProps) {
       </div>
 
       {view === "fellows" ? (
-        <section className="table-wrap">
+        <ScrollReveal immediate distance={24}>
+          <section className="table-wrap">
           <table>
             <thead>
               <tr>
@@ -105,6 +107,7 @@ export function LeaderboardClient({ fellows, epl }: LeaderboardClientProps) {
             </tbody>
           </table>
         </section>
+        </ScrollReveal>
       ) : (
         <section className="table-wrap">
           <table>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { SITE } from "@/content/site";
 
 interface SiteFooterProps {
@@ -11,8 +12,9 @@ interface SiteFooterProps {
 export function SiteFooter({ onOpenMou }: SiteFooterProps) {
   return (
     <footer className="site-footer">
-      <div className="container footer-inner">
-        <div className="footer-brand">
+      <ScrollReveal>
+        <div className="container footer-inner">
+          <div className="footer-brand" data-reveal-item>
           <Image
             src="/assets/ecell-logo-white.png"
             alt={SITE.brand}
@@ -27,14 +29,14 @@ export function SiteFooter({ onOpenMou }: SiteFooterProps) {
           </p>
         </div>
         <div className="footer-links">
-          <div>
+          <div data-reveal-item>
             <h4>Program</h4>
             <a href="#why">The Shift</a>
             <a href="#responsibilities">Responsibilities</a>
             <a href="#rewards">Rewards &amp; Dossier</a>
             <a href="#points">Points Simulator</a>
           </div>
-          <div>
+          <div data-reveal-item>
             <h4>Apply</h4>
             <a href="#selection">Selection Process</a>
             <a href="#initiatives">Initiatives</a>
@@ -46,7 +48,7 @@ export function SiteFooter({ onOpenMou }: SiteFooterProps) {
               Institutional MoU
             </button>
           </div>
-          <div>
+          <div data-reveal-item>
             <h4>Connect</h4>
             <a href={SITE.website} target="_blank" rel="noopener noreferrer">
               {SITE.websiteDisplay} ↗
@@ -65,7 +67,8 @@ export function SiteFooter({ onOpenMou }: SiteFooterProps) {
             </a>
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
       <div className="container footer-bottom">
         <span>&copy; 2026 {SITE.brand} &middot; {SITE.programName} Program</span>
         <span className="footer-note">Non-DTU Cohort &middot; Built for builders, not spam</span>

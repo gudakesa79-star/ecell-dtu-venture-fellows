@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import {
   OFFICIAL_TASK_CARDS,
   POINT_RULES,
@@ -174,7 +175,8 @@ export function PortalClient() {
   if (!fellow) {
     return (
       <main id="main-content" className="login-screen">
-        <div className="login-card">
+        <ScrollReveal immediate distance={24}>
+          <div className="login-card">
           <Image src="/assets/ecell-logo-white.png" alt={SITE.brand} width={68} height={34} className="login-logo" />
           <span className="mono-tag">CAMPUS AMBASSADOR PORTAL</span>
           <h1>Venture Fellow Login</h1>
@@ -216,6 +218,7 @@ export function PortalClient() {
           </p>
           <Link href="/" className="back-link">← Back to public landing page</Link>
         </div>
+        </ScrollReveal>
       </main>
     );
   }
