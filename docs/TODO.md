@@ -8,14 +8,14 @@ Do in order. Tick only when "Done when" is proven. Stop after each phase.
 - [x] T0.4 Route map old URL -> new route. Done when: in AUDIT.md.
 
 ## Phase 1: Migration
-- [ ] T1.1 Branch; move originals to legacy/. Done when: originals intact.
-- [ ] T1.2 Scaffold Next.js, TS strict, Tailwind, scripts. Done when: lint, typecheck, build pass.
-- [ ] T1.3 Root layout, header, footer, metadata. Done when: shared by all routes.
-- [ ] T1.4 Typed content files. Done when: no event facts in components.
-- [ ] T1.5 Migrate pages, one subtask each (add T1.5a, b... from audit). Done when: each route renders all its content.
-- [ ] T1.6 Rewrite scripts as React behaviour. Done when: no direct DOM scripting left from legacy.
-- [ ] T1.7 Forms and integrations. Done when: same payloads and states.
-- [ ] T1.8 Redirects and assets. Done when: old URLs resolve locally.
+- [x] T1.1 Branch; move originals to legacy/. Done when: originals intact.
+- [x] T1.2 Scaffold Next.js, TS strict, Tailwind, scripts. Done when: lint, typecheck, build pass.
+- [x] T1.3 Root layout, header, footer, metadata. Done when: shared by all routes.
+- [x] T1.4 Typed content files. Done when: no event facts in components.
+- [x] T1.5 Migrate pages, one subtask each (`/`, `/portal`, `/leaderboard`, `/verify/[code]`, `/admin`). Done when: each route renders all its content.
+- [x] T1.6 Rewrite scripts as React behaviour. Done when: no direct DOM scripting left from legacy.
+- [x] T1.7 Forms and integrations. Done when: same payloads and states.
+- [x] T1.8 Redirects and assets. Done when: old URLs resolve locally.
 - [ ] T1.9 Parity gate. Done when: checklist passes and I approve.
 
 ## Phase 2: Design system

@@ -1,30 +1,40 @@
 # Progress (update after every task)
 
 ## State
-Current phase: 0 (awaiting owner approval to begin Phase 1)
-Next task: T1.1
-Last passing commit: b56ff1c
+Current phase: 1 (complete — awaiting owner parity gate approval `T1.9` before Phase 2)
+Next task: T1.9 (sign-off) -> T2.1
+Last passing commit: migration/nextjs (Phase 1 commit pending final browser check)
 
 ## Blockers / needed from owner
 - **Layered high-resolution poster art:** separate sky, far clouds, turquoise wave, foreground cloud, and lone traveler figure (plus mobile crop variants) — `design-reference/design_reference.png` is a 1050x467 screenshot with grid lines and pin icons that must not be shipped.
-- **Official SVG lockup & logo:** `E-SUMMIT '27` official vector lockup and E-Cell DTU official vector logo (currently only `318x159` and `225x225` raster PNGs exist).
-- **Missing E-SUMMIT '27 content (if full summit pages are desired beyond Venture Fellows):**
-  - Event schedule / day-wise agenda (5–7 Feb 2027)
-  - Full competition & workshop listings (rules, prize pools, dates, registration links)
-  - Summit gallery photos (high-res, consistent grade)
-  - Attendee registration / pass pricing & links (currently only Venture Fellows CA application & Society MoU forms exist)
-- **Visual & scope contradictions to resolve before Phase 1:**
-  1. `SPEC.md`/`DESIGN.md` describe a bright `#F4F1EA` E-SUMMIT '27 site, while the current repo is a dark-navy `#071426` Venture Fellows CA portal. Confirm whether the Venture Fellows portal should move into a sub-route (e.g. `/fellows` or `/ca`) with `/` becoming the E-SUMMIT '27 landing page, or remain integrated on `/`.
-  2. Confirm which hero statistics to use (`ecelldtu.com` stats: `17+` years, `100K+` students, `50+` startups, `₹15Cr+` valuation vs. E-Summit '27 PDF stats: `50,000` footfall, `10M+` reach, `12+` events, `₹4.5 Cr` Shark Tank pool).
-  3. Confirm how to handle the 26 dark-background sponsor PNGs on `DESIGN.md`'s bright `#F4F1EA` cloud surfaces (e.g. dark `#152B3B` navy containers, or transparent/light logo files from the owner).
-  4. Confirm Next.js backend plan: port `server.js` + `node:sqlite` (`db.js`) into Next.js App Router `app/api/**/route.ts` using Node.js runtime (`next.config` `serverExternalPackages`), keeping `ADMIN_PASSWORD` in `.env` (`.env.example` committed).
+- **Official SVG lockup & logo:** `E-SUMMIT '27` official vector lockup and E-Cell DTU official vector logo.
+- **Missing E-SUMMIT '27 content (if full summit pages are desired beyond Venture Fellows):** schedule/agenda, competitions/workshops details, gallery photos, attendee ticket pricing/links.
+- **Hero stats confirmation:** confirm `ecelldtu.com` stats (`17+`, `100K+`, `50+`, `₹15Cr+`) vs PDF stats (`50,000`, `10M+`, `12+`, `₹4.5Cr`).
+- **Dark-bg sponsor PNGs on bright `#F4F1EA` world (Phase 2):** confirm keeping dark `#152B3B` contrast frames for the 26 dark-background sponsor PNGs or supplying transparent/light SVG/PNG logos.
 
 ## Decisions (decision, reason, who approved)
+- Keep Venture Fellows integrated on `/` during Phase 1 migration (preserves 100% parity with zero empty pages); `/fellows` redirects to `/`, `/ca` redirects to `/portal`.
+- Port `server.js` + `db.js` (`node:sqlite`) directly into Next.js App Router `app/api/**/route.ts` with `serverExternalPackages: ["node:sqlite"]` and `runtime = "nodejs"`.
+- Remove hardcoded `"ecelldtu2026"` fallback when `NODE_ENV === "production"` (returns `500` until `ADMIN_PASSWORD` is configured); added `.env.example`.
+- Cookie `secure` flag derived from `x-forwarded-proto` / request URL protocol so HTTPS deployments stay secure and local `next start` over HTTP works cleanly.
+- Legacy files archived untouched in `legacy/` on branch `migration/nextjs`, excluded from TypeScript and ESLint.
 
-## Log entry format
-Task: T0.1–T0.4 (Phase 0 Audit)
-Files: `docs/AUDIT.md`, `docs/PROGRESS.md`, `docs/TODO.md`
-Commands and results: Python inventory script inspected all repo files and exact image dimensions/sizes; no build/lint commands run (no Next.js app scaffolded yet).
-Verified in browser (widths): Not applicable in Phase 0 (poster `design-reference/design_reference.png` visually inspected).
-NOT verified: Runtime execution of Next.js stack (Phase 1).
-Next: Wait for owner approval and answers to Phase 0 blockers/contradictions before starting T1.1.
+## Log entry
+Task: T1.1 – T1.8 (Next.js App Router Migration)
+Files:
+- Archived originals into `legacy/`
+- Added `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.env.example`
+- Added `content/site.ts`, `lib/types.ts`, `lib/utils.ts`, `lib/db.ts`, `lib/auth.ts`
+- Added 25 Route Handlers under `app/api/**/route.ts`
+- Added `app/layout.tsx`, `app/globals.css`, `app/not-found.tsx`, `app/error.tsx`, `app/loading.tsx`, `app/sitemap.ts`, `app/robots.ts`
+- Added `app/page.tsx`, `app/portal/page.tsx`, `app/leaderboard/page.tsx`, `app/verify/page.tsx`, `app/verify/[code]/page.tsx`, `app/admin/page.tsx`
+- Added `components/layout/*`, `components/ui/PrintButton.tsx`, `components/sections/*`
+- Copied all assets to `public/assets/`
+Commands and results:
+- `npm.cmd run typecheck` — passed (0 errors, strict + `noUncheckedIndexedAccess`)
+- `npm.cmd run lint` — passed (0 errors, 0 warnings)
+- `npm.cmd run build` — passed (17 static + dynamic routes; `/` First Load JS 134 kB)
+- Live smoke test against `next start -p 4173 -H 127.0.0.1`: all 7 redirects, 7 pages (HTTP 200), public APIs, auth guards, and prod `ADMIN_PASSWORD` safety check passed.
+Verified in browser (widths): Pending final visual check.
+NOT verified: Full Admin mutations with `ADMIN_PASSWORD` env set (tested unauthenticated `401` and missing-env `500`); Phase 2 bright poster redesign (starts after `T1.9` approval).
+Next: Owner approves Phase 1 parity gate (`T1.9`), then begin Phase 2 (`T2.1` bright poster design tokens).

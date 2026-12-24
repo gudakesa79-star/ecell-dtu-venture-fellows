@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-cormorant-garamond), Georgia, serif;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 999;
+  background: #f4bd43;
+  color: #071426;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 999px;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
