@@ -1,55 +1,59 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { ensureGsapRegistered, gsap, MOTION_TOKENS } from "@/lib/gsap";
-import { useMotionPreferences } from "./SmoothScrollProvider";
+import { ensureGsapRegistered, gsap } from "@/lib/gsap";
 
 interface PageTransitionProps {
   children: ReactNode;
 }
 
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /**
- * Cloud-fade route transition (400 ms, power2.inOut).
- * Skips initial paint, respects reduced motion, and never blocks back/forward or scroll.
+ * Layered wave curtain that lifts off the incoming route.
+ * Skips the first paint, never delays navigation and is off under reduced motion.
  */
 export function PageTransition({ children }: PageTransitionProps) {
   const pathname = usePathname();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const hasMountedRef = useRef(false);
-  const { reducedMotion } = useMotionPreferences();
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const previousPath = useRef(pathname);
 
-  useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      return;
-    }
+  useIsomorphicLayoutEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
 
-    const el = containerRef.current;
-    if (!el || reducedMotion) return;
+    const curtain = curtainRef.current;
+    if (!curtain || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     ensureGsapRegistered();
     const ctx = gsap.context(() => {
+      gsap.set(curtain, { display: "block" });
       gsap.fromTo(
-        el,
-        { opacity: 0.72, y: 10 },
+        ".route-layer",
+        { yPercent: 0 },
         {
-          opacity: 1,
-          y: 0,
-          duration: MOTION_TOKENS.duration.transition,
-          ease: MOTION_TOKENS.ease.transition,
-          clearProps: "opacity,transform"
+          yPercent: -130,
+          duration: 0.75,
+          stagger: -0.08,
+          ease: "power3.inOut",
+          onComplete: () => {
+            gsap.set(curtain, { display: "none" });
+          }
         }
       );
-    }, containerRef);
+    }, curtainRef);
 
-    return () => {
-      ctx.revert();
-    };
-  }, [pathname, reducedMotion]);
+    return () => ctx.revert();
+  }, [pathname]);
 
   return (
-    <div ref={containerRef} data-route-path={pathname}>
+    <div data-route-path={pathname}>
+      <div ref={curtainRef} className="route-curtain" aria-hidden="true">
+        <div className="route-layer route-layer-a" />
+        <div className="route-layer route-layer-b" />
+        <div className="route-layer route-layer-c" />
+      </div>
       {children}
     </div>
   );

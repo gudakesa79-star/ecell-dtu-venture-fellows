@@ -11,6 +11,7 @@ interface ScrollRevealProps {
   distance?: number;
   stagger?: number;
   immediate?: boolean;
+  variant?: "rise" | "clip" | "split" | "flip" | "scale";
 }
 
 /**
@@ -25,7 +26,8 @@ export function ScrollReveal({
   delay = 0,
   distance = MOTION_TOKENS.distance.md,
   stagger = MOTION_TOKENS.stagger,
-  immediate = false
+  immediate = false,
+  variant = "rise"
 }: ScrollRevealProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
 
@@ -51,15 +53,22 @@ export function ScrollReveal({
           const x = direction === "left" ? travel : direction === "right" ? -travel : 0;
           const y = direction === "up" ? travel : direction === "down" ? -travel : 0;
 
+          const entrance: Record<typeof variant, gsap.TweenVars> = {
+            rise: { opacity: 0, x, y },
+            clip: { opacity: 0, y, clipPath: "inset(100% 0% 0% 0% round 16px)" },
+            split: { opacity: 0, x: (i: number) => (i % 2 ? travel * 3 : -travel * 3), rotationY: (i: number) => (i % 2 ? -18 : 18), transformPerspective: 1000 },
+            flip: { opacity: 0, y: travel * 2, rotationX: -55, transformPerspective: 900, transformOrigin: "50% 0%" },
+            scale: { opacity: 0, scale: 0.6 }
+          };
+          if (variant === "clip") gsap.set(targets, { clipPath: "inset(0% 0% 0% 0% round 16px)" });
+
           gsap.from(targets, {
-            opacity: 0,
-            x,
-            y,
-            duration: MOTION_TOKENS.duration.reveal,
+            ...entrance[variant],
+            duration: MOTION_TOKENS.duration.hero,
             delay,
             stagger: items.length > 0 ? stagger : 0,
             ease: MOTION_TOKENS.ease.entrance,
-            clearProps: "opacity,transform",
+            clearProps: "opacity,transform,clipPath",
             scrollTrigger: immediate
               ? undefined
               : {
@@ -75,7 +84,7 @@ export function ScrollReveal({
         mm.revert();
       };
     },
-    { scope: scopeRef, dependencies: [direction, delay, distance, stagger, immediate] }
+    { scope: scopeRef, dependencies: [direction, delay, distance, stagger, immediate, variant] }
   );
 
   return (

@@ -3,8 +3,14 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ensureGsapRegistered, gsap, MOTION_TOKENS, useGSAP } from "@/lib/gsap";
+import { ensureGsapRegistered, gsap, MOTION_TOKENS, SplitText, useGSAP } from "@/lib/gsap";
 import { AmbientBackground } from "@/components/motion/AmbientBackground";
+import { CountUp } from "@/components/motion/CountUp";
+import { HorizontalScroll } from "@/components/motion/HorizontalScroll";
+import { IntroCurtain } from "@/components/motion/IntroCurtain";
+import { MistCanvas } from "@/components/motion/MistCanvas";
+import { SignatureSequence } from "@/components/motion/SignatureSequence";
+import { TypeBand } from "@/components/motion/TypeBand";
 import { ImageMaskReveal } from "@/components/motion/ImageMaskReveal";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
@@ -65,45 +71,40 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const items = heroEl.querySelectorAll<HTMLElement>("[data-hero-stagger]");
-        const bgImg = heroEl.querySelector<HTMLElement>(".hero-bg-img");
+        const delay = window.sessionStorage.getItem("evf_intro_seen") ? 0.1 : 1.15;
+        const split = SplitText.create(".hero-title", { type: "words,chars", mask: "words", ignore: ".font-renaissance" });
 
-        if (bgImg) {
-          gsap.fromTo(
-            bgImg,
-            { scale: 1.05, opacity: 0.04 },
-            { scale: 1, opacity: 0.1, duration: MOTION_TOKENS.duration.hero, ease: MOTION_TOKENS.ease.entrance }
+        gsap
+          .timeline({ delay, defaults: { ease: MOTION_TOKENS.ease.entrance } })
+          .fromTo(".hero-bg-img", { scale: 1.25, opacity: 0 }, { scale: 1.05, opacity: 0.14, duration: 1.3 }, 0)
+          .from(split.chars, { yPercent: 115, rotation: 8, duration: MOTION_TOKENS.duration.hero, stagger: 0.012 }, 0)
+          .fromTo(
+            ".hero-title .font-renaissance",
+            { clipPath: "inset(0% 100% 0% 0%)", y: 30 },
+            { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1.1, clearProps: "clipPath,transform" },
+            0.35
+          )
+          .from(
+            "[data-hero-stagger]",
+            { y: MOTION_TOKENS.distance.md, opacity: 0, filter: "blur(10px)", duration: 0.7, stagger: 0.07, clearProps: "opacity,transform,filter" },
+            0.25
           );
-        }
 
-        if (items.length > 0) {
-          gsap.from(items, {
-            y: MOTION_TOKENS.distance.sm,
-            opacity: 0,
-            duration: MOTION_TOKENS.duration.reveal,
-            stagger: MOTION_TOKENS.stagger,
-            ease: MOTION_TOKENS.ease.entrance,
-            clearProps: "opacity,transform"
-          });
-        }
+        return () => split.revert();
       });
 
       mm.add(
         `(min-width: ${MOTION_TOKENS.breakpointMobile + 1}px) and (prefers-reduced-motion: no-preference)`,
         () => {
-          const bgImg = heroEl.querySelector<HTMLElement>(".hero-bg-img");
-          if (bgImg) {
-            gsap.to(bgImg, {
-              yPercent: 12,
-              ease: MOTION_TOKENS.ease.scrub,
-              scrollTrigger: {
-                trigger: heroEl,
-                start: "top top",
-                end: "bottom top",
-                scrub: true
-              }
-            });
-          }
+          const scrollTrigger = { trigger: heroEl, start: "top top", end: "bottom top", scrub: true };
+          gsap.to(".hero-bg-img", { yPercent: 14, ease: "none", scrollTrigger: { ...scrollTrigger } });
+          gsap.to(".hero-title", { yPercent: 38, scale: 0.9, opacity: 0.15, ease: "none", scrollTrigger: { ...scrollTrigger } });
+          gsap.to(".hero-waves", { yPercent: -35, scaleY: 1.5, transformOrigin: "bottom", ease: "none", scrollTrigger: { ...scrollTrigger } });
+
+          const xTo = gsap.quickTo(".hero-title", "x", { duration: 0.8, ease: "power3.out" });
+          const onMove = (e: PointerEvent) => xTo((e.clientX / window.innerWidth - 0.5) * 24);
+          heroEl.addEventListener("pointermove", onMove);
+          return () => heroEl.removeEventListener("pointermove", onMove);
         }
       );
 
@@ -167,6 +168,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
 
   return (
     <>
+      <IntroCurtain />
       <SiteHeader onOpenApply={() => setApplyOpen(true)} />
 
       <main id="main-content">
@@ -184,7 +186,20 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               className="hero-bg-img"
             />
             <div className="hero-overlay" />
+            <div className="hero-rays" />
             <AmbientBackground />
+            <MistCanvas />
+            <div className="hero-waves">
+              {(["back", "mid", "front"] as const).map((layer, i) => (
+                <svg key={layer} className={`wave-${layer}`} viewBox="0 0 2880 150" preserveAspectRatio="none">
+                  <path
+                    d="M0 80C240 10 480 10 720 80S1200 150 1440 80C1680 10 1920 10 2160 80S2640 150 2880 80V150H0Z"
+                    fill={["rgba(86,138,154,0.18)", "rgba(145,198,210,0.34)", "rgba(244,241,234,0.85)"][i]}
+                    transform={`translate(0 ${i * 22})`}
+                  />
+                </svg>
+              ))}
+            </div>
           </div>
 
           <div className="container hero-content">
@@ -194,7 +209,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <span className="eyebrow-chip">{seatsRemaining} / {totalSeats} OPEN</span>
             </div>
 
-            <h1 className="hero-title" data-hero-stagger>
+            <h1 className="hero-title">
               {SITE.tagline}
               <br />
               <span className="font-renaissance">The Renaissance</span>{" "}
@@ -235,7 +250,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               {HERO_STATS.map((stat) => (
                 <div key={stat.label} className="stat-card">
                   <div className="stat-value">
-                    {stat.value}
+                    <CountUp value={stat.value} />
                     <span className={stat.suffixTone === "gold" ? "text-gold" : "text-cobalt"}>{stat.suffix}</span>
                   </div>
                   <div className="stat-label">{stat.label}</div>
@@ -287,16 +302,18 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           </div>
         </section>
 
+        <SignatureSequence />
+
         {/* The Shift */}
         <section className="section" id="why">
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">THE REALITY CHECK</span>
-              <h2 className="section-title">Why 90% of Campus Ambassador programs waste your time.</h2>
+              <SplitTextReveal className="section-title">Why 90% of Campus Ambassador programs waste your time.</SplitTextReveal>
               <p className="section-desc">Most programs treat students like human billboards. We rebuilt the model around merit, proof of work, and real startup-ecosystem access.</p>
             </div>
 
-            <ScrollReveal>
+            <ScrollReveal variant="split">
               <div className="comparison-grid">
                 <article className="compare-card compare-old" data-reveal-item>
                 <div className="compare-badge badge-muted">OLD CAMPUS AMBASSADOR</div>
@@ -322,6 +339,8 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           </div>
         </section>
 
+        <TypeBand top={`${SITE.summitName} \u2022`} bottom={`${SITE.datesFull} \u2022`} />
+
         {/* Responsibilities */}
         <section className="section section-alt" id="responsibilities">
           <div className="container">
@@ -338,7 +357,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               </div>
             </div>
 
-            <ScrollReveal>
+            <ScrollReveal variant="clip">
               <div className="bento-grid">
                 {filteredResps.map((r) => (
                   <article key={r.num} className={`resp-card${r.highlight ? " resp-card-highlight" : ""}`} data-reveal-item>
@@ -370,7 +389,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               <p className="section-desc">Everything is merit-verified through your real attribution metrics &mdash; no lotteries, no empty promises.</p>
             </div>
 
-            <ScrollReveal>
+            <ScrollReveal variant="flip">
               <div className="rewards-grid">
                 {REWARD_PILLARS.map((p) => (
                   <div key={p.num} className="reward-card" data-reveal-item>
@@ -591,11 +610,11 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">ONLY AT E-CELL DTU</span>
-              <h2 className="section-title">Six signature experiences you won&rsquo;t find in ordinary CA programs.</h2>
+              <SplitTextReveal className="section-title">Six signature experiences you won&rsquo;t find in ordinary CA programs.</SplitTextReveal>
               <p className="section-desc">Built to give Fellows published credit, national visibility, and an unforgettable capstone at DTU.</p>
             </div>
 
-            <ScrollReveal>
+            <ScrollReveal variant="clip">
               <div className="initiatives-grid">
                 {INITIATIVES.map((item) => (
                   <article
@@ -660,11 +679,11 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">HOW SELECTION WORKS</span>
-              <h2 className="section-title">No bloated interviews. Built to spot builders fast.</h2>
+              <SplitTextReveal className="section-title">No bloated interviews. Built to spot builders fast.</SplitTextReveal>
               <p className="section-desc">We target 500&ndash;800 high-intent applicants and select strictly <strong>{totalSeats} Fellows</strong> (30&ndash;40% acceptance rate).</p>
             </div>
 
-            <ScrollReveal>
+            <ScrollReveal variant="flip">
               <div className="steps-grid">
                 {SELECTION_STEPS.map((st) => (
                   <article key={st.title} data-reveal-item className={`step-card${st.highlight ? " step-card-accent" : ""}`}>
@@ -707,7 +726,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container faq-container">
             <div className="section-header center">
               <span className="section-tag">FAQ</span>
-              <h2 className="section-title">Questions, answered clearly.</h2>
+              <SplitTextReveal className="section-title">Questions, answered clearly.</SplitTextReveal>
             </div>
 
             <div className="faq-list">
@@ -762,14 +781,15 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">RENAISSANCE HALL &middot; PAST GUESTS &amp; SPEAKERS</span>
-              <h2 className="section-title">Represent the stage that hosted <span className="font-renaissance">India&rsquo;s visionaries.</span></h2>
+              <SplitTextReveal className="section-title">Represent the stage that hosted <span className="font-renaissance">India&rsquo;s visionaries.</span></SplitTextReveal>
               <p className="section-desc">Where human instinct meets ambition &mdash; founders, operators, investors, and changemakers who graced the E-Cell DTU stage.</p>
             </div>
 
-            <ScrollReveal stagger={0.04}>
-              <div className="guests-grid">
+          </div>
+
+          <HorizontalScroll className="guest-rail" trackClassName="guest-rail-track">
                 {GUESTS.map((g) => (
-                  <article key={g.slug} className="guest-card" data-reveal-item>
+                  <article key={g.slug} className="guest-card">
                     <div className="guest-photo-wrap">
                       <Image src={g.image} alt={g.name} width={300} height={306} style={{ width: "100%", height: "100%" }} />
                     </div>
@@ -779,9 +799,9 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
                     </div>
                   </article>
                 ))}
-              </div>
-            </ScrollReveal>
+          </HorizontalScroll>
 
+          <div className="container">
             <div className="also-strip">
               <span className="also-label">ALSO FEATURED</span>
               {ALSO_FEATURED_GUESTS.map((name) => (
@@ -796,7 +816,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
           <div className="container">
             <div className="section-header center">
               <span className="section-tag">OUR PAST SPONSORS</span>
-              <h2 className="section-title">Backed by 40+ leading brands &amp; institutions.</h2>
+              <SplitTextReveal className="section-title">Backed by 40+ leading brands &amp; institutions.</SplitTextReveal>
               <p className="section-desc">Global tech leaders, PSUs, high-growth startups, and iconic consumer brands that have partnered with E-Cell DTU.</p>
             </div>
 
@@ -817,7 +837,7 @@ export function HomeClient({ totalSeats, seatsRemaining }: HomeClientProps) {
               </div>
             </div>
 
-            <ScrollReveal stagger={0.02}>
+            <ScrollReveal stagger={0.02} variant="scale">
               <div className="sponsors-grid">
                 {filteredSponsors.map((s) => (
                   <div
