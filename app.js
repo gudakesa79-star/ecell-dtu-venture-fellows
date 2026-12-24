@@ -564,7 +564,7 @@ applyForm?.addEventListener("submit", async (e) => {
     submitBtn.textContent = origLabel;
     setFormStep(3);
   } catch {
-    step2Error.textContent = "Server unreachable. Please make sure `node server.js` is running.";
+    step2Error.textContent = "Online submission backend isn't connected on static hosting yet. Please email info@ecelldtu.com or connect the Node.js backend.";
     submitBtn.disabled = false;
     submitBtn.textContent = origLabel;
   }

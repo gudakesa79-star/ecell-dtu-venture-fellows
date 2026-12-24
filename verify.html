@@ -7,19 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="/assets/ecell-logo-dark.png" />
+  <link rel="icon" type="image/png" href="assets/ecell-logo-dark.png" />
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; background: #090b10; color: #0b0e14;
+      margin: 0; background: #071426; color: #0b0e14;
       font-family: "Inter", system-ui, sans-serif; padding: 32px 18px 64px;
     }
     .actions {
       max-width: 780px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .actions a { color: #c2b5f9; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .actions a { color: #6dd6e8; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
     .btn-print {
-      background: linear-gradient(135deg, #f3d78a 0%, #d8ae4f 60%, #bf9030 100%); color: #0b0e14; border: none; border-radius: 999px;
+      background: linear-gradient(135deg, #f3d78a 0%, #f4bd43 60%, #d99f24 100%); color: #0b0e14; border: none; border-radius: 999px;
       padding: 10px 20px; font-family: "Space Grotesk", sans-serif; font-weight: 700; cursor: pointer;
     }
     .sheet {
@@ -37,7 +37,7 @@
     .doc-title { font-family: "Space Grotesk", sans-serif; font-size: 1.3rem; font-weight: 700; }
     .verified-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; background: #0d1b4c; color: #f3d78a;
+      border-radius: 999px; background: #0d1b4c; color: #f4bd43;
       font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
     }
     .person { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 26px 0 22px; flex-wrap: wrap; }
@@ -56,8 +56,8 @@
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px dashed #d6dbe6; padding-top: 18px; }
     .sign-line { width: 150px; height: 1px; background: #0b0e14; margin-bottom: 6px; }
     .foot small { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; color: #5b6476; }
-    .not-found { max-width: 540px; margin: 80px auto; background: #131722; color: #f5f7fb; border-radius: 18px; padding: 36px; text-align: center; }
-    .not-found a { color: #c4f85a; }
+    .not-found { max-width: 540px; margin: 80px auto; background: #0e243f; color: #f4f8fb; border-radius: 18px; padding: 36px; text-align: center; }
+    .not-found a { color: #f4bd43; }
     @media (max-width: 600px) {
       .sheet { padding: 24px; }
       .metrics { grid-template-columns: repeat(2, 1fr); }
@@ -72,8 +72,8 @@
 <body>
   <div class="actions">
     <div>
-      <a href="/leaderboard">← Live Leaderboard</a> &nbsp;&middot;&nbsp;
-      <a href="/">E-Cell DTU Home</a>
+      <a href="leaderboard.html">← Live Leaderboard</a> &nbsp;&middot;&nbsp;
+      <a href="./">E-Cell DTU Home</a>
     </div>
     <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
   </div>
@@ -82,69 +82,141 @@
 
   <script>
     const esc = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const code = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "");
+
+    const SAMPLE_DOSSIERS = {
+      "EVF-4091": {
+        code: "EVF-4091", full_name: "Rohan Deshmukh", college: "VIT Vellore", city: "Vellore, TN",
+        track: "Campus Venture Fellow", total_points: 950, tier_label: "ELITE FELLOW",
+        attendees_driven: 24, startups_scouted: 0, mous_signed: 1,
+        events: [
+          { activity_label: "On-Ground Campus Activation (25+ Attendees)", proof_note: "44 students attended founder AMA", awarded_month: "2026-11", points: 250 },
+          { activity_label: "Verified Free Event Registration (Attended)", proof_note: "12 verified check-ins", awarded_month: "2026-11", points: 180 },
+          { activity_label: "Verified Paid / Competition Team Entry", proof_note: "4 decks submitted", awarded_month: "2026-12", points: 160 },
+          { activity_label: "Signed College Society MoU", proof_note: "Co-branded hackathon promo MoU", awarded_month: "2026-11", points: 150 },
+          { activity_label: "Onboarding Sprint Completion", proof_note: "Quiz 100% + Campus Map verified", awarded_month: "2026-10", points: 100 },
+          { activity_label: "Original LinkedIn Post / IG Reel", proof_note: "2 founder reels published", awarded_month: "2026-12", points: 80 },
+          { activity_label: "Peer Assist / Collaboration Bonus", proof_note: "Cross-college pitch review", awarded_month: "2026-12", points: 30 }
+        ]
+      },
+      "EVF-3182": {
+        code: "EVF-3182", full_name: "Ananya Iyer", college: "IIT (BHU) Varanasi", city: "Varanasi, UP",
+        track: "Campus Venture Fellow", total_points: 725, tier_label: "GOLD FELLOW",
+        attendees_driven: 9, startups_scouted: 1, mous_signed: 1,
+        events: [
+          { activity_label: "On-Ground Campus Activation (25+ Attendees)", proof_note: "38 QR-checked students + photos", awarded_month: "2026-11", points: 250 },
+          { activity_label: "Signed College Society MoU", proof_note: "1-page MoU signed by President", awarded_month: "2026-11", points: 150 },
+          { activity_label: "Verified Paid / Competition Team Entry", proof_note: "3 teams completed Round 1", awarded_month: "2026-12", points: 120 },
+          { activity_label: "Onboarding Sprint Completion", proof_note: "Quiz 96% + Campus Map verified", awarded_month: "2026-10", points: 100 },
+          { activity_label: "Campus Startup / Builder Scouted", proof_note: "LabKits confirmed", awarded_month: "2026-12", points: 50 },
+          { activity_label: "High-Engagement Content Bonus", proof_note: "60-sec founder reel hit 4.2k views", awarded_month: "2026-12", points: 30 },
+          { activity_label: "Monthly Pulse Survey & Pod Call", proof_note: "Dec pulse completed", awarded_month: "2026-12", points: 25 }
+        ]
+      },
+      "EVF-2047": {
+        code: "EVF-2047", full_name: "Aarav Sharma", college: "SRCC, University of Delhi", city: "New Delhi",
+        track: "Regional Cluster Lead", total_points: 530, tier_label: "SILVER FELLOW",
+        attendees_driven: 14, startups_scouted: 2, mous_signed: 0,
+        events: [
+          { activity_label: "Verified Free Event Registration (Attended)", proof_note: "8 verified Zoom check-ins", awarded_month: "2026-11", points: 120 },
+          { activity_label: "Onboarding Sprint Completion", proof_note: "Quiz 92% + Campus Map verified", awarded_month: "2026-10", points: 100 },
+          { activity_label: "Campus Startup / Builder Scouted", proof_note: "CampusDrop & NoteLoop verified", awarded_month: "2026-12", points: 100 },
+          { activity_label: "Verified Paid / Competition Team Entry", proof_note: "2 B-Plan Round 1 decks submitted", awarded_month: "2026-11", points: 80 },
+          { activity_label: "Original LinkedIn Post / IG Reel", proof_note: "2 original founder takeaway posts", awarded_month: "2026-11", points: 80 },
+          { activity_label: "Monthly Pulse Survey & Pod Call", proof_note: "Oct & Nov pulse submitted on time", awarded_month: "2026-12", points: 50 }
+        ]
+      },
+      "EVF-5120": {
+        code: "EVF-5120", full_name: "Mehak Gupta", college: "NSUT Delhi", city: "New Delhi",
+        track: "Campus Venture Fellow", total_points: 305, tier_label: "SILVER FELLOW",
+        attendees_driven: 5, startups_scouted: 1, mous_signed: 0,
+        events: [
+          { activity_label: "Onboarding Sprint Completion", proof_note: "Quiz 88% + Campus Map verified", awarded_month: "2026-10", points: 100 },
+          { activity_label: "Original LinkedIn Post / IG Reel", proof_note: "2 campus stories/reels approved", awarded_month: "2026-11", points: 80 },
+          { activity_label: "Verified Free Event Registration (Attended)", proof_note: "5 verified check-ins", awarded_month: "2026-11", points: 75 },
+          { activity_label: "Campus Startup / Builder Scouted", proof_note: "ThriftCampus confirmed", awarded_month: "2026-12", points: 50 }
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const seg = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "");
+    const code = (params.get("code") || (seg && !seg.endsWith(".html") ? seg : "") || "EVF-2047").toUpperCase();
+
+    function renderDossier(data, isSample) {
+      document.title = `${data.full_name} (${data.code}) | Verified Impact Dossier`;
+      const rows = (data.events || []).map((ev) => `<tr>
+        <td>${esc(ev.activity_label)}</td>
+        <td>${esc(ev.proof_note || "Verified by E-Cell DTU Core")}</td>
+        <td>${esc(ev.awarded_month)}</td>
+        <td class="pts">+${ev.points}</td>
+      </tr>`).join("");
+
+      document.getElementById("content").innerHTML = `
+        <article class="sheet">
+          <div class="head">
+            <div class="brand">
+              <img src="assets/ecell-logo-dark.png" alt="E-Cell DTU" />
+              <div>
+                <div class="org">ENTREPRENEURSHIP CELL DTU</div>
+                <div class="doc-title">Verified Impact Dossier &rsquo;27</div>
+              </div>
+            </div>
+            <span class="verified-pill">✓ ${esc(data.tier_label)}</span>
+          </div>
+
+          <div class="person">
+            <div>
+              <h1>${esc(data.full_name)}</h1>
+              <p>${esc(data.college)} &middot; ${esc(data.city)} &middot; ${esc(data.track)}</p>
+            </div>
+            <div class="code-box">ID: <strong>${esc(data.code)}</strong></div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><strong>${Number(data.total_points).toLocaleString("en-IN")}</strong><span>Verified Points</span></div>
+            <div class="metric"><strong>${data.attendees_driven}</strong><span>Attendees Driven</span></div>
+            <div class="metric"><strong>${data.startups_scouted}</strong><span>Startups Scouted</span></div>
+            <div class="metric"><strong>${data.mous_signed}</strong><span>Society MoUs</span></div>
+          </div>
+
+          <h2>Verified Proof-of-Work Ledger</h2>
+          <table>
+            <thead><tr><th>Activity</th><th>Verification Note</th><th>Month</th><th>Pts</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="4">No point entries logged yet.</td></tr>'}</tbody>
+          </table>
+
+          <div class="foot">
+            <div>
+              <div class="sign-line"></div>
+              <small>Verified by Entrepreneurship Cell DTU &middot; ecelldtu.com</small>
+            </div>
+            <small>${isSample ? "SAMPLE COHORT PREVIEW" : "VERIFIED ONLINE ✓"}</small>
+          </div>
+        </article>`;
+    }
+
+    function renderNotFound(msg) {
+      document.getElementById("content").innerHTML = `
+        <div class="not-found">
+          <h1>Credential Not Found</h1>
+          <p>${esc(msg)}</p>
+          <a href="leaderboard.html">Browse Fellows Leaderboard →</a>
+        </div>`;
+    }
+
     fetch(`/api/verify/${encodeURIComponent(code)}`)
-      .then(async (r) => ({ ok: r.ok, data: await r.json() }))
-      .then(({ ok, data }) => {
-        if (!ok) {
-          document.getElementById("content").innerHTML = `
-            <div class="not-found">
-              <h1>Credential Not Found</h1>
-              <p>${esc(data.error || "Invalid attribution code.")}</p>
-              <a href="/leaderboard">Browse Verified Fellows →</a>
-            </div>`;
-          return;
+      .then(async (r) => {
+        if (r.status === 404) {
+          const d = await r.json().catch(() => ({}));
+          if (SAMPLE_DOSSIERS[code]) return renderDossier(SAMPLE_DOSSIERS[code], true);
+          return renderNotFound(d.error || "Invalid attribution code.");
         }
-        document.title = `${data.full_name} (${data.code}) | Verified Impact Dossier`;
-        const rows = data.events.map((ev) => `<tr>
-          <td>${esc(ev.activity_label)}</td>
-          <td>${esc(ev.proof_note || "Verified by E-Cell DTU Core")}</td>
-          <td>${esc(ev.awarded_month)}</td>
-          <td class="pts">+${ev.points}</td>
-        </tr>`).join("");
-
-        document.getElementById("content").innerHTML = `
-          <article class="sheet">
-            <div class="head">
-              <div class="brand">
-                <img src="/assets/ecell-logo-dark.png" alt="E-Cell DTU" />
-                <div>
-                  <div class="org">ENTREPRENEURSHIP CELL DTU</div>
-                  <div class="doc-title">Verified Impact Dossier &rsquo;27</div>
-                </div>
-              </div>
-              <span class="verified-pill">✓ ${esc(data.tier_label)}</span>
-            </div>
-
-            <div class="person">
-              <div>
-                <h1>${esc(data.full_name)}</h1>
-                <p>${esc(data.college)} &middot; ${esc(data.city)} &middot; ${esc(data.track)}</p>
-              </div>
-              <div class="code-box">ID: <strong>${esc(data.code)}</strong></div>
-            </div>
-
-            <div class="metrics">
-              <div class="metric"><strong>${Number(data.total_points).toLocaleString("en-IN")}</strong><span>Verified Points</span></div>
-              <div class="metric"><strong>${data.attendees_driven}</strong><span>Attendees Driven</span></div>
-              <div class="metric"><strong>${data.startups_scouted}</strong><span>Startups Scouted</span></div>
-              <div class="metric"><strong>${data.mous_signed}</strong><span>Society MoUs</span></div>
-            </div>
-
-            <h2>Verified Proof-of-Work Ledger</h2>
-            <table>
-              <thead><tr><th>Activity</th><th>Verification Note</th><th>Month</th><th>Pts</th></tr></thead>
-              <tbody>${rows || '<tr><td colspan="4">No point entries logged yet.</td></tr>'}</tbody>
-            </table>
-
-            <div class="foot">
-              <div>
-                <div class="sign-line"></div>
-                <small>Verified by Entrepreneurship Cell DTU &middot; live record at /verify/${esc(data.code)}</small>
-              </div>
-              <small>VERIFIED ONLINE ✓</small>
-            </div>
-          </article>`;
+        if (!r.ok) throw new Error("No backend");
+        renderDossier(await r.json(), false);
+      })
+      .catch(() => {
+        if (SAMPLE_DOSSIERS[code]) renderDossier(SAMPLE_DOSSIERS[code], true);
+        else renderNotFound(`No credential found for "${code}".`);
       });
   </script>
 </body>
