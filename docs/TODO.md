@@ -2,10 +2,10 @@
 Do in order. Tick only when "Done when" is proven. Stop after each phase.
 
 ## Phase 0: Audit
-- [ ] T0.1 Inventory per MIGRATION Step 1. Done when: docs/AUDIT.md complete.
-- [ ] T0.2 Parity checklist. Done when: every behaviour listed.
-- [ ] T0.3 Missing content and art. Done when: listed in PROGRESS blockers.
-- [ ] T0.4 Route map old URL -> new route. Done when: in AUDIT.md.
+- [x] T0.1 Inventory per MIGRATION Step 1. Done when: docs/AUDIT.md complete.
+- [x] T0.2 Parity checklist. Done when: every behaviour listed.
+- [x] T0.3 Missing content and art. Done when: listed in PROGRESS blockers.
+- [x] T0.4 Route map old URL -> new route. Done when: in AUDIT.md.
 
 ## Phase 1: Migration
 - [ ] T1.1 Branch; move originals to legacy/. Done when: originals intact.
