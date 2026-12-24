@@ -19,8 +19,19 @@ Open:
 ## Backend Architecture
 
 - `server.js` — HTTP server, REST API routes, strict static file allowlist, `HttpOnly` session auth, CSV exporter.
-- `db.js` — SQLite schema (`applications`, `fellows`, `point_events`, `mou_requests`, `sessions`), server-side anti-fraud cap enforcement, and idempotent seed data.
-- `data/fellows.db` — Persistent SQLite database (auto-created on first run).
+- `db.js` — SQLite schema (`applications`, `fellows`, `point_events`, `mou_requests`, `sessions`, `fellow_sessions`, `task_submissions`), server-side anti-fraud cap enforcement, and idempotent seed data.
+- `data/fellows.db` — Persistent SQLite database (auto-created on first run; override directory via `DATA_DIR`).
+
+## Deploy Full Stack (Render / Railway)
+
+Includes `package.json`, `Dockerfile` (`node:22-slim` for built-in `node:sqlite`), `.dockerignore`, and `render.yaml`:
+
+1. Go to [Render](https://render.com/) → **New + → Blueprint** (or **Web Service → Docker**).
+2. Connect `kunaldevbuilds/ecell-dtu-venture-fellows` (`main`).
+3. Set **`ADMIN_PASSWORD`** to a strong secret password.
+4. Click **Deploy** — `/`, `/admin`, `/portal.html`, `/leaderboard.html`, and `/verify/EVF-2047` all run live over HTTPS.
+
+*(On Render's free tier, SQLite resets on redeploy and re-seeds cleanly. Upgrade to Starter + attach a persistent disk at `/var/data` with `DATA_DIR=/var/data` for permanent production storage.)*
 
 ## API Endpoints
 

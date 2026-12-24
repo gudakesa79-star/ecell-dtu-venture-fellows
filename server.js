@@ -15,12 +15,17 @@ const {
 } = require("./db");
 
 const PORT = Number(process.env.PORT || 4173);
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
 // Override in production via environment variable: ADMIN_PASSWORD="your-strong-password"
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ecelldtu2026";
 const TOTAL_SEATS = 250;
 const COOKIE_NAME = "evf_admin_session";
 const FELLOW_COOKIE_NAME = "evf_fellow_session";
+
+function cookieFlags(req, maxAge) {
+  const isHttps = String(req.headers["x-forwarded-proto"] || "").includes("https") || process.env.NODE_ENV === "production";
+  return `HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${isHttps ? "; Secure" : ""}`;
+}
 
 const ROOT = __dirname;
 
@@ -416,7 +421,7 @@ function handleApi(req, res, url) {
           200,
           { ok: true, code: fellow.code, fullName: fellow.full_name },
           {
-            "Set-Cookie": `${FELLOW_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`
+            "Set-Cookie": `${FELLOW_COOKIE_NAME}=${encodeURIComponent(token)}; ${cookieFlags(req, 604800)}`
           }
         );
       })
@@ -430,7 +435,7 @@ function handleApi(req, res, url) {
       res,
       200,
       { ok: true },
-      { "Set-Cookie": `${FELLOW_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0` }
+      { "Set-Cookie": `${FELLOW_COOKIE_NAME}=; ${cookieFlags(req, 0)}` }
     );
   }
 
@@ -497,7 +502,7 @@ function handleApi(req, res, url) {
           200,
           { ok: true },
           {
-            "Set-Cookie": `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`
+            "Set-Cookie": `${COOKIE_NAME}=${encodeURIComponent(token)}; ${cookieFlags(req, 604800)}`
           }
         );
       })
@@ -511,7 +516,7 @@ function handleApi(req, res, url) {
       res,
       200,
       { ok: true },
-      { "Set-Cookie": `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0` }
+      { "Set-Cookie": `${COOKIE_NAME}=; ${cookieFlags(req, 0)}` }
     );
   }
 

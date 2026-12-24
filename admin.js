@@ -24,6 +24,9 @@ async function api(url, opts = {}) {
     ...opts
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 405 && url === "/api/admin/login") {
+    throw new Error("Static hosting (GitHub Pages) cannot run Admin Login. Open your live Render/Railway backend URL or run `node server.js` locally.");
+  }
   if (res.status === 401 && url !== "/api/admin/login") {
     showLogin();
     throw new Error("Unauthorized");
