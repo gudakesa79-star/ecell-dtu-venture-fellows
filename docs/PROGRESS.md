@@ -1,9 +1,9 @@
 # Progress (update after every task)
 
 ## State
-Current phase: 2 (complete — awaiting owner approval before Phase 3 motion foundation)
-Next task: Owner approval -> T3.1 (GSAP registration & Lenis sync)
-Last passing commit: migration/nextjs (Phase 2 commit pending)
+Current phase: 3 (complete — awaiting owner approval before Phase 4 pages)
+Next task: Owner approval -> T4.1 (Home static composition & hero sequence)
+Last passing commit: migration/nextjs (Phase 3 commit pending)
 
 ## Blockers / needed from owner
 - **Layered high-resolution poster art:** separate sky, far clouds, turquoise wave, foreground cloud, and lone traveler figure (plus mobile crop variants) — `design-reference/design_reference.png` is a 1050x467 screenshot with grid lines and pin icons that must not be shipped.
@@ -60,3 +60,23 @@ Verified in browser (widths):
 - `/admin` at `1440px` — PASS (bright login card; no password entered)
 NOT verified: Full Admin authenticated view (requires `ADMIN_PASSWORD` env var); `/portal` native select triangle nuance in Chromium on Windows.
 Next: Stop and await owner approval before starting Phase 3 (`T3.1`: GSAP, ScrollTrigger, SplitText, Lenis).
+
+## Log entry
+Task: T3.1 – T3.5 (Motion Foundation: GSAP, Lenis, ScrollTrigger, SplitText, PageTransition)
+Files:
+- `package.json`, `package-lock.json` (added `gsap ^3.15.1`, `@gsap/react ^2.1.2`, `lenis ^1.3.32`)
+- `lib/gsap.ts` (single plugin registration, `MOTION_TOKENS`, `refreshScrollTriggersAfterMedia()`)
+- `components/motion/SmoothScrollProvider.tsx` (Lenis driven by GSAP ticker, synced to `ScrollTrigger.update`, disabled `< 768px` and `prefers-reduced-motion: reduce`, `useMotionPreferences()`)
+- `components/motion/PageTransition.tsx` (400 ms `power2.inOut` cloud-fade transition on pathname change)
+- `components/motion/ScrollReveal.tsx`, `SplitTextReveal.tsx`, `ImageMaskReveal.tsx`, `ParallaxImage.tsx`, `PinnedStory.tsx`, `HorizontalScroll.tsx`
+- `app/layout.tsx` (wrapped children in `SmoothScrollProvider` + `PageTransition`)
+- Verified on temporary `/motion-test` route, then removed `app/motion-test/` at phase end per `TODO.md`
+Commands and results:
+- `npm.cmd run typecheck` — passed (0 errors)
+- `npm.cmd run lint` — passed (0 errors, 0 warnings)
+- `npm.cmd run build` — passed (0 errors)
+Verified in browser (widths):
+- `/motion-test` at `1440px`: `triggers=6 | lenis=true | mobile=false | reduced=false`; `PinnedStory` pinned (`padding-bottom: 1080px`, `--pin-progress` 0→1, `data-active-stage` 0→1→2); `HorizontalScroll` pinned (`padding-bottom: 1040px`, track translated `0 -> -390px`); repeated navigation `/motion-test` -> `/` -> back settled cleanly back to `triggers=6` (0 leaked ScrollTriggers, 0 console errors).
+- `/motion-test` at `360px`: `lenis=false | mobile=true | triggers=3`, zero `.pin-spacer` wrappers, zero horizontal overflow.
+NOT verified: `prefers-reduced-motion: reduce` live media emulation (unsupported in browser harness; handled via `gsap.matchMedia()` & CSS media query).
+Next: Stop and await owner approval before starting Phase 4 (`T4.1`–`T4.7`).

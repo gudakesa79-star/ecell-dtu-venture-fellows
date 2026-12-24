@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo, Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { SITE } from "@/content/site";
+import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
+import { PageTransition } from "@/components/motion/PageTransition";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -67,7 +69,9 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {children}
+        <SmoothScrollProvider>
+          <PageTransition>{children}</PageTransition>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

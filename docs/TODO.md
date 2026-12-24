@@ -27,11 +27,11 @@ Do in order. Tick only when "Done when" is proven. Stop after each phase.
 Done when (each): matches DESIGN, keyboard and 360 px verified.
 
 ## Phase 3: Motion foundation
-- [ ] T3.1 GSAP registration and cleanup pattern.
-- [ ] T3.2 Lenis sync and reduced-motion switch.
-- [ ] T3.3 Reveal, split text, mask and parallax components.
-- [ ] T3.4 Pinned and horizontal components.
-- [ ] T3.5 Page transition.
+- [x] T3.1 GSAP registration and cleanup pattern.
+- [x] T3.2 Lenis sync and reduced-motion switch.
+- [x] T3.3 Reveal, split text, mask and parallax components.
+- [x] T3.4 Pinned and horizontal components.
+- [x] T3.5 Page transition.
 Done when (each): used on a test route, no leaks after navigating away; remove the test route at phase end.
 
 ## Phase 4: Pages (static composition first, then motion)
